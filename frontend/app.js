@@ -1,645 +1,573 @@
-const CONFIG = {
-  API_BASE_URL: 'http://localhost:8000/api/v1',
-};
+const API_BASE_URL = (
+  window.HAZM_API_BASE_URL
+  || document.querySelector('meta[name="hazm-api-base"]')?.content
+  || `${window.location.origin}/api/v1`
+).replace(/\/$/, '');
 
-const I18N = {
-  ar: {
-    app_title: 'السلامة الذكية | Smart Safety - منصة الذكاء الاصطناعي للسلامة',
-    logo_title: 'حزم طويق',
-    home: 'الرئيسية',
-    loading: 'جاري التحميل...',
-    connected: 'متصل',
-    disconnected: 'غير متصل',
-    retry_connection: 'إعادة المحاولة',
-    nav_dashboard: 'لوحة التحكم',
-    nav_cameras: 'الكاميرات',
-    nav_detection: 'الكشف والقراءة',
-    nav_chatbot: 'المساعد الذكي',
-    nav_incidents: 'الحوادث',
-    nav_risk: 'تقييم المخاطر',
-    nav_inspections: 'التفتيش',
-    nav_reports: 'التقارير',
-    stat_cameras: 'الكاميرات النشطة',
-    stat_detections: 'الكشوفات اليوم',
-    stat_incidents: 'الحوادث المفتوحة',
-    stat_chats: 'المحادثات',
-    recent_incidents: 'الحوادث الأخيرة',
-    recent_detections: 'الكشوفات الأخيرة',
-    view_all: 'عرض الكل',
-    add_camera: 'إضافة كاميرا جديدة',
-    loading_cameras: 'جاري تحميل الكاميرات...',
-    upload_detection: 'رفع صورة للكشف والقراءة',
-    upload_hint: 'اضغط أو اسحب صورة هنا',
-    choose_image: 'اختر صورة',
-    detect_objects: 'كشف الأشياء',
-    detection_history: 'سجل الكشوفات',
-    chatbot_title: '💬 المساعد الذكي للسلامة',
-    clear_chat: 'مسح المحادثة',
-    chatbot_welcome: 'مرحباً بك في المساعد الذكي!',
-    chatbot_help: 'أنا هنا لمساعدتك في كل ما يتعلق بالسلامة والصحة المهنية',
-    quick_safety: 'إجراءات السلامة',
-    quick_report: 'الإبلاغ عن حادثة',
-    quick_iso: 'معايير ISO 45001',
-    chat_placeholder: 'اكتب سؤالك هنا...',
-    report_incident: 'الإبلاغ عن حادثة',
-    all_incidents: 'كل الحوادث',
-    critical: 'حرجة',
-    high: 'عالية',
-    medium: 'متوسطة',
-    low: 'منخفضة',
-    loading_incidents: 'جاري تحميل الحوادث...',
-    new_risk: 'تقييم مخاطر جديد',
-    loading_risks: 'جاري تحميل تقييمات المخاطر...',
-    new_inspection: 'تفتيش جديد',
-    loading_inspections: 'جاري تحميل التفتيشات...',
-    new_report: 'توليد تقرير جديد',
-    export_data: 'تصدير البيانات',
-    available_reports: 'التقارير المتاحة',
-    loading_reports: 'جاري تحميل التقارير...',
-    no_incidents: 'لا توجد حوادث',
-    no_detections: 'لا توجد كشوفات',
-    no_cameras: 'لا توجد كاميرات',
-    no_risks: 'لا توجد مخاطر',
-    no_inspections: 'لا توجد تفتيشات',
-    no_data: 'لا يوجد',
-    chat_error: 'خطأ',
-    risk_label: 'المخاطر',
-    status_label: 'الحالة',
-    residual_label: 'المتبقي',
-    weekly_report: 'تقرير أسبوعي',
-    generated: 'تم التوليد',
-    camera_health: 'حالة الكاميرا',
-    camera_name_prompt: 'اسم الكاميرا',
-    incident_title_prompt: 'عنوان الحادثة',
-    hazard_prompt: 'الخطر',
-    add: 'إضافة',
-    health: 'الحالة',
-  },
-  en: {
-    app_title: 'Smart Safety | AI Safety Platform',
-    logo_title: 'Hazm Tuwaiq',
-    home: 'Home',
-    loading: 'Loading...',
-    connected: 'Connected',
-    disconnected: 'Disconnected',
-    retry_connection: 'Retry',
-    nav_dashboard: 'Dashboard',
-    nav_cameras: 'Cameras',
-    nav_detection: 'Detection',
-    nav_chatbot: 'AI Assistant',
-    nav_incidents: 'Incidents',
-    nav_risk: 'Risk Assessment',
-    nav_inspections: 'Inspections',
-    nav_reports: 'Reports',
-    stat_cameras: 'Active Cameras',
-    stat_detections: 'Detections Today',
-    stat_incidents: 'Open Incidents',
-    stat_chats: 'Conversations',
-    recent_incidents: 'Recent Incidents',
-    recent_detections: 'Recent Detections',
-    view_all: 'View All',
-    add_camera: 'Add New Camera',
-    loading_cameras: 'Loading cameras...',
-    upload_detection: 'Upload Image for Detection',
-    upload_hint: 'Click or drag an image here',
-    choose_image: 'Choose Image',
-    detect_objects: 'Detect Objects',
-    detection_history: 'Detection History',
-    chatbot_title: '💬 AI Safety Assistant',
-    clear_chat: 'Clear Chat',
-    chatbot_welcome: 'Welcome to AI Assistant!',
-    chatbot_help: 'I am here to help you with safety and occupational health topics.',
-    quick_safety: 'Safety Procedures',
-    quick_report: 'Report Incident',
-    quick_iso: 'ISO 45001 Standards',
-    chat_placeholder: 'Type your question here...',
-    report_incident: 'Report Incident',
-    all_incidents: 'All Incidents',
-    critical: 'Critical',
-    high: 'High',
-    medium: 'Medium',
-    low: 'Low',
-    loading_incidents: 'Loading incidents...',
-    new_risk: 'New Risk Assessment',
-    loading_risks: 'Loading risk assessments...',
-    new_inspection: 'New Inspection',
-    loading_inspections: 'Loading inspections...',
-    new_report: 'Generate New Report',
-    export_data: 'Export Data',
-    available_reports: 'Available Reports',
-    loading_reports: 'Loading reports...',
-    no_incidents: 'No incidents',
-    no_detections: 'No detections',
-    no_cameras: 'No cameras',
-    no_risks: 'No risks',
-    no_inspections: 'No inspections',
-    no_data: 'No data',
-    chat_error: 'Error',
-    risk_label: 'Risk',
-    status_label: 'Status',
-    residual_label: 'Residual',
-    weekly_report: 'Weekly Report',
-    generated: 'Generated',
-    camera_health: 'Camera health',
-    camera_name_prompt: 'Camera name',
-    incident_title_prompt: 'Incident title',
-    hazard_prompt: 'Hazard',
-    add: 'Add',
-    health: 'Health',
-  },
-};
-
-const PAGE_TITLE_KEYS = {
-  dashboard: 'nav_dashboard',
-  cameras: 'nav_cameras',
-  detection: 'nav_detection',
-  chatbot: 'nav_chatbot',
-  incidents: 'nav_incidents',
-  risk: 'nav_risk',
-  inspections: 'nav_inspections',
-  reports: 'nav_reports',
-};
-
-const I18N = {
-  ar: {
-    app_title: 'السلامة الذكية | Smart Safety - منصة الذكاء الاصطناعي للسلامة',
-    logo_title: 'حزم طويق',
-    home: 'الرئيسية',
-    loading: 'جاري التحميل...',
-    connected: 'متصل',
-    nav_dashboard: 'لوحة التحكم',
-    nav_cameras: 'الكاميرات',
-    nav_detection: 'الكشف والقراءة',
-    nav_chatbot: 'المساعد الذكي',
-    nav_incidents: 'الحوادث',
-    nav_risk: 'تقييم المخاطر',
-    nav_inspections: 'التفتيش',
-    nav_reports: 'التقارير',
-    stat_cameras: 'الكاميرات النشطة',
-    stat_detections: 'الكشوفات اليوم',
-    stat_incidents: 'الحوادث المفتوحة',
-    stat_chats: 'المحادثات',
-    recent_incidents: 'الحوادث الأخيرة',
-    recent_detections: 'الكشوفات الأخيرة',
-    view_all: 'عرض الكل',
-    add_camera: 'إضافة كاميرا جديدة',
-    loading_cameras: 'جاري تحميل الكاميرات...',
-    upload_detection: 'رفع صورة للكشف والقراءة',
-    upload_hint: 'اضغط أو اسحب صورة هنا',
-    choose_image: 'اختر صورة',
-    detect_objects: 'كشف الأشياء',
-    detection_history: 'سجل الكشوفات',
-    chatbot_title: '💬 المساعد الذكي للسلامة',
-    clear_chat: 'مسح المحادثة',
-    chatbot_welcome: 'مرحباً بك في المساعد الذكي!',
-    chatbot_help: 'أنا هنا لمساعدتك في كل ما يتعلق بالسلامة والصحة المهنية',
-    quick_safety: 'إجراءات السلامة',
-    quick_report: 'الإبلاغ عن حادثة',
-    quick_iso: 'معايير ISO 45001',
-    chat_placeholder: 'اكتب سؤالك هنا...',
-    report_incident: 'الإبلاغ عن حادثة',
-    all_incidents: 'كل الحوادث',
-    critical: 'حرجة',
-    high: 'عالية',
-    medium: 'متوسطة',
-    low: 'منخفضة',
-    loading_incidents: 'جاري تحميل الحوادث...',
-    new_risk: 'تقييم مخاطر جديد',
-    loading_risks: 'جاري تحميل تقييمات المخاطر...',
-    new_inspection: 'تفتيش جديد',
-    loading_inspections: 'جاري تحميل التفتيشات...',
-    new_report: 'توليد تقرير جديد',
-    export_data: 'تصدير البيانات',
-    available_reports: 'التقارير المتاحة',
-    loading_reports: 'جاري تحميل التقارير...',
-    no_incidents: 'لا توجد حوادث',
-    no_detections: 'لا توجد كشوفات',
-    no_cameras: 'لا توجد كاميرات',
-    no_risks: 'لا توجد مخاطر',
-    no_inspections: 'لا توجد تفتيشات',
-    no_data: 'لا يوجد',
-    chat_error: 'خطأ',
-    risk_label: 'المخاطر',
-    status_label: 'الحالة',
-    residual_label: 'المتبقي',
-    weekly_report: 'تقرير أسبوعي',
-    generated: 'تم التوليد',
-    camera_health: 'حالة الكاميرا',
-    camera_name_prompt: 'اسم الكاميرا',
-    incident_title_prompt: 'عنوان الحادثة',
-    hazard_prompt: 'الخطر',
-    add: 'إضافة',
-    health: 'الحالة',
-  },
-  en: {
-    app_title: 'Smart Safety | AI Safety Platform',
-    logo_title: 'Hazm Tuwaiq',
-    home: 'Home',
-    loading: 'Loading...',
-    connected: 'Connected',
-    nav_dashboard: 'Dashboard',
-    nav_cameras: 'Cameras',
-    nav_detection: 'Detection',
-    nav_chatbot: 'AI Assistant',
-    nav_incidents: 'Incidents',
-    nav_risk: 'Risk Assessment',
-    nav_inspections: 'Inspections',
-    nav_reports: 'Reports',
-    stat_cameras: 'Active Cameras',
-    stat_detections: 'Detections Today',
-    stat_incidents: 'Open Incidents',
-    stat_chats: 'Conversations',
-    recent_incidents: 'Recent Incidents',
-    recent_detections: 'Recent Detections',
-    view_all: 'View All',
-    add_camera: 'Add New Camera',
-    loading_cameras: 'Loading cameras...',
-    upload_detection: 'Upload Image for Detection',
-    upload_hint: 'Click or drag an image here',
-    choose_image: 'Choose Image',
-    detect_objects: 'Detect Objects',
-    detection_history: 'Detection History',
-    chatbot_title: '💬 AI Safety Assistant',
-    clear_chat: 'Clear Chat',
-    chatbot_welcome: 'Welcome to AI Assistant!',
-    chatbot_help: 'I am here to help you with safety and occupational health topics.',
-    quick_safety: 'Safety Procedures',
-    quick_report: 'Report Incident',
-    quick_iso: 'ISO 45001 Standards',
-    chat_placeholder: 'Type your question here...',
-    report_incident: 'Report Incident',
-    all_incidents: 'All Incidents',
-    critical: 'Critical',
-    high: 'High',
-    medium: 'Medium',
-    low: 'Low',
-    loading_incidents: 'Loading incidents...',
-    new_risk: 'New Risk Assessment',
-    loading_risks: 'Loading risk assessments...',
-    new_inspection: 'New Inspection',
-    loading_inspections: 'Loading inspections...',
-    new_report: 'Generate New Report',
-    export_data: 'Export Data',
-    available_reports: 'Available Reports',
-    loading_reports: 'Loading reports...',
-    no_incidents: 'No incidents',
-    no_detections: 'No detections',
-    no_cameras: 'No cameras',
-    no_risks: 'No risks',
-    no_inspections: 'No inspections',
-    no_data: 'No data',
-    chat_error: 'Error',
-    risk_label: 'Risk',
-    status_label: 'Status',
-    residual_label: 'Residual',
-    weekly_report: 'Weekly Report',
-    generated: 'Generated',
-    camera_health: 'Camera health',
-    camera_name_prompt: 'Camera name',
-    incident_title_prompt: 'Incident title',
-    hazard_prompt: 'Hazard',
-    add: 'Add',
-    health: 'Health',
-  },
-};
-
-const PAGE_TITLE_KEYS = {
-  dashboard: 'nav_dashboard',
-  cameras: 'nav_cameras',
-  detection: 'nav_detection',
-  chatbot: 'nav_chatbot',
-  incidents: 'nav_incidents',
-  risk: 'nav_risk',
-  inspections: 'nav_inspections',
-  reports: 'nav_reports',
+const PAGES = {
+  dashboard: 'لوحة التحكم',
+  cameras: 'الكاميرات',
+  detection: 'الكشف الذكي',
+  chatbot: 'المساعد الذكي',
+  incidents: 'الحوادث',
+  risk: 'تقييم المخاطر',
+  inspections: 'التفتيش',
+  reports: 'التقارير',
 };
 
 const state = {
-  theme: localStorage.getItem('theme') || 'light',
-  language: localStorage.getItem('language') || 'ar',
+  theme: localStorage.getItem('hazm-theme') || 'light',
+  language: localStorage.getItem('hazm-language') || 'ar',
   currentPage: 'dashboard',
-  chatHistory: JSON.parse(localStorage.getItem('chatHistory') || '[]'),
-  token: localStorage.getItem('token') || null,
+  chatHistory: JSON.parse(localStorage.getItem('hazm-chat-history') || '[]'),
+  token: localStorage.getItem('hazm-access-token') || '',
+  user: JSON.parse(localStorage.getItem('hazm-user') || 'null'),
+  incidents: [],
 };
 
 let healthIntervalId = null;
-function t(key) {
-  return I18N[state.language]?.[key] || I18N.ar[key] || key;
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>'"]/g, (character) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#039;', '"': '&quot;',
+  }[character]));
 }
 
-function setText(selector, key) {
-  const el = document.querySelector(selector);
-  if (el) el.textContent = t(key);
+function formatDate(value) {
+  if (!value) return '—';
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.valueOf())
+    ? escapeHtml(value)
+    : new Intl.DateTimeFormat(state.language === 'ar' ? 'ar-SA' : 'en-US', {
+      dateStyle: 'medium', timeStyle: 'short',
+    }).format(parsed);
 }
 
-function applyTranslations() {
-  document.title = t('app_title');
-  document.documentElement.lang = state.language;
-  document.documentElement.dir = state.language === 'ar' ? 'rtl' : 'ltr';
-  document.getElementById('langText').textContent = state.language === 'ar' ? 'EN' : 'عر';
-
-  setText('.logo-text', 'logo_title');
-  setText('.breadcrumb span:first-child', 'home');
-setText('#systemStatus span:last-child', 'loading');
-
-  setText('[data-page="dashboard"] .nav-text', 'nav_dashboard');
-  setText('[data-page="cameras"] .nav-text', 'nav_cameras');
-  setText('[data-page="detection"] .nav-text', 'nav_detection');
-  setText('[data-page="chatbot"] .nav-text', 'nav_chatbot');
-  setText('[data-page="incidents"] .nav-text', 'nav_incidents');
-  setText('[data-page="risk"] .nav-text', 'nav_risk');
-  setText('[data-page="inspections"] .nav-text', 'nav_inspections');
-  setText('[data-page="reports"] .nav-text', 'nav_reports');
-
-  setText('.stats-grid .stat-card:nth-child(1) p', 'stat_cameras');
-  setText('.stats-grid .stat-card:nth-child(2) p', 'stat_detections');
-  setText('.stats-grid .stat-card:nth-child(3) p', 'stat_incidents');
-  setText('.stats-grid .stat-card:nth-child(4) p', 'stat_chats');
-
-  setText('#dashboardPage .dashboard-grid .card:nth-child(1) .card-header h3', 'recent_incidents');
-  setText('#dashboardPage .dashboard-grid .card:nth-child(1) .card-header .btn-link', 'view_all');
-  setText('#dashboardPage .dashboard-grid .card:nth-child(2) .card-header h3', 'recent_detections');
-  setText('#dashboardPage .dashboard-grid .card:nth-child(2) .card-header .btn-link', 'view_all');
-
-  const addCameraBtn = document.querySelector('#camerasPage .page-actions .btn');
-  if (addCameraBtn) addCameraBtn.innerHTML = `<span>➕</span> ${t('add_camera')}`;
-  setText('#camerasPage .loading', 'loading_cameras');
-  setText('#detectionPage .card:nth-child(1) .card-header h3', 'upload_detection');
-  setText('#uploadArea .upload-content p', 'upload_hint');
-  setText('#uploadArea .upload-content .btn', 'choose_image');
-  setText('#detectBtn', 'detect_objects');
-  setText('#detectionPage .card:nth-child(2) .card-header h3', 'detection_history');
-
-  setText('#chatbotPage .chat-header h3', 'chatbot_title');
-  setText('#chatbotPage .chat-header .btn-link', 'clear_chat');
-  setText('#chatInput', 'chat_placeholder');
-  const chatInput = document.getElementById('chatInput');
-  if (chatInput) chatInput.placeholder = t('chat_placeholder');
-
-  const reportIncidentBtn = document.querySelector('#incidentsPage .page-actions .btn');
-  if (reportIncidentBtn) reportIncidentBtn.innerHTML = `<span>➕</span> ${t('report_incident')}`;
-  setText('#severityFilter option[value=""]', 'all_incidents');
-  setText('#severityFilter option[value="critical"]', 'critical');
-  setText('#severityFilter option[value="high"]', 'high');
-  setText('#severityFilter option[value="medium"]', 'medium');
-  setText('#severityFilter option[value="low"]', 'low');
-
-  const newRiskBtn = document.querySelector('#riskPage .page-actions .btn');
-  if (newRiskBtn) newRiskBtn.innerHTML = `<span>➕</span> ${t('new_risk')}`;
-  const newInspectionBtn = document.querySelector('#inspectionsPage .page-actions .btn');
-  if (newInspectionBtn) newInspectionBtn.innerHTML = `<span>➕</span> ${t('new_inspection')}`;
-  const reportBtn = document.querySelector('#reportsPage .page-actions .btn.btn-primary');
-  if (reportBtn) reportBtn.innerHTML = `<span>📄</span> ${t('new_report')}`;
-  const exportBtn = document.querySelector('#reportsPage .page-actions .btn.btn-secondary');
-  if (exportBtn) exportBtn.innerHTML = `<span>📊</span> ${t('export_data')}`;
-  setText('#reportsPage .card-header h3', 'available_reports');
-
-  updatePageTitle();
-  loadChatHistory();
+function asArray(value) {
+  if (Array.isArray(value)) return value;
+  if (Array.isArray(value?.items)) return value.items;
+  if (Array.isArray(value?.data)) return value.data;
+  return [];
 }
 
-function updatePageTitle() {
-  const key = PAGE_TITLE_KEYS[state.currentPage] || 'nav_dashboard';
-  document.getElementById('pageTitle').textContent = t(key);
-  document.getElementById('breadcrumbPage').textContent = t(key);
+function showToast(message, tone = 'info') {
+  const region = document.getElementById('toastRegion');
+  if (!region) return;
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${tone}`;
+  toast.setAttribute('role', 'status');
+  toast.textContent = message;
+  region.append(toast);
+  window.setTimeout(() => toast.remove(), 4500);
 }
 
-function updateSystemStatus(isConnected, errorMessage = '') {
-  const b = document.getElementById('systemStatus');
-  if (!b) return;
-
-  if (isConnected) {
-    b.classList.remove('is-disconnected');
-    b.innerHTML = `<span class="status-dot"></span><span>${t('connected')}</span>`;
-    return;
-  }
-
-  b.classList.add('is-disconnected');
-
-  const details = errorMessage
-    ? `<small class="status-error">${errorMessage}</small>`
-    : '';
-
-  b.innerHTML = `
-    <span class="status-dot"></span>
-    <span>${t('disconnected')}</span>
-    <button class="status-retry" id="retryConnectionBtn">
-      ${t('retry_connection')}
-    </button>
-    ${details}
-  `;
-
-  document
-    .getElementById('retryConnectionBtn')
-    ?.addEventListener('click', () => pingHealth(true));
+function setBusy(element, isBusy, label) {
+  if (!element) return;
+  element.disabled = isBusy;
+  element.setAttribute('aria-busy', String(isBusy));
+  if (label) element.dataset.originalLabel ||= element.innerHTML;
+  if (isBusy && label) element.textContent = label;
+  if (!isBusy && element.dataset.originalLabel) element.innerHTML = element.dataset.originalLabel;
 }
 
-async function pingHealth(showError = false) {
+function updateSystemStatus(connected, detail = '') {
+  const target = document.getElementById('systemStatus');
+  if (!target) return;
+  target.classList.toggle('is-disconnected', !connected);
+  target.innerHTML = connected
+    ? '<span class="status-dot"></span><span>الخدمة متاحة</span>'
+    : `<span class="status-dot"></span><span>الخدمة غير متاحة</span>${detail ? `<small class="status-error">${escapeHtml(detail)}</small>` : ''}`;
+}
+
+async function pingHealth() {
   try {
-    const response = await fetch(`${CONFIG.API_BASE_URL}/health`, {
-      headers: { Accept: 'application/json' }
+    const response = await fetch(`${API_BASE_URL}/health`, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(5000),
     });
-
     const data = await response.json().catch(() => ({}));
-
-    if (!response.ok || data.status !== 'ok')
-      throw new Error(`HTTP ${response.status}`);
-
+    if (!response.ok || !['ok', 'healthy'].includes(data.status)) throw new Error(`HTTP ${response.status}`);
     updateSystemStatus(true);
-
-  } catch (e) {
-    updateSystemStatus(false, showError ? e.message : '');
+  } catch (error) {
+    updateSystemStatus(false, error.message);
   }
 }
 
 function startHealthMonitor() {
-  if (healthIntervalId) clearInterval(healthIntervalId);
-
+  window.clearInterval(healthIntervalId);
   pingHealth();
-  healthIntervalId = setInterval(() => pingHealth(), 10000);
+  healthIntervalId = window.setInterval(pingHealth, 15000);
 }
-async function apiFetch(endpoint, options = {}) {
-  const headers = { Accept: 'application/json', ...(options.headers || {}) };
-  if (!(options.body instanceof FormData)) headers['Content-Type'] = 'application/json';
-  if (state.token) headers['Authorization'] = `Bearer ${state.token}`;
-  const response = await fetch(`${CONFIG.API_BASE_URL}${endpoint}`, { ...options, headers });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok || data.ok === false) {
-    const msg = data?.error?.message || data?.detail?.error?.message || data?.detail || `HTTP ${response.status}`;
-    throw new Error(msg);
+
+function clearSession() {
+  state.token = '';
+  state.user = null;
+  localStorage.removeItem('hazm-access-token');
+  localStorage.removeItem('hazm-user');
+  updateSessionButton();
+}
+
+function updateSessionButton() {
+  const button = document.getElementById('sessionButton');
+  if (!button) return;
+  if (state.user) {
+    button.textContent = `خروج · ${state.user.username || state.user.full_name || 'المستخدم'}`;
+    button.onclick = () => logout();
+  } else {
+    button.textContent = 'تسجيل الدخول';
+    button.onclick = () => openLoginModal();
   }
-  return data.data ?? data;
 }
 
-function showError(id, e) { document.getElementById(id).innerHTML = `<div class="error">${e.message}</div>`; }
-function fmt(v) { return v ?? '-'; }
+function openLoginModal() {
+  const modal = document.getElementById('loginModal');
+  modal?.classList.add('active');
+  document.getElementById('loginUsername')?.focus();
+}
 
-async function ensureLogin() {
-  if (state.token) return;
-  const res = await apiFetch('/auth/login', { method: 'POST', body: JSON.stringify({ username: 'admin', password: 'Admin@123' }) });
-  state.token = res.access_token;
-  localStorage.setItem('token', state.token);
+function closeModal(id) {
+  document.getElementById(id)?.classList.remove('active');
+}
+
+async function apiFetch(path, options = {}) {
+  const isFormData = options.body instanceof FormData;
+  const headers = { Accept: 'application/json', ...(options.headers || {}) };
+  if (!isFormData && options.body !== undefined) headers['Content-Type'] = 'application/json';
+  if (state.token) headers.Authorization = `Bearer ${state.token}`;
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    headers,
+    signal: options.signal || AbortSignal.timeout(15000),
+  });
+  const payload = await response.json().catch(() => ({}));
+
+  if (response.status === 401 && !options.skipLoginPrompt) {
+    clearSession();
+    openLoginModal();
+  }
+  if (!response.ok || payload.ok === false) {
+    const detail = payload?.error?.message || payload?.detail?.message || payload?.detail || `HTTP ${response.status}`;
+    throw new Error(typeof detail === 'string' ? detail : 'تعذر إتمام الطلب.');
+  }
+  return payload.data ?? payload;
+}
+
+async function hydrateSession() {
+  if (!state.token) return false;
+  try {
+    state.user = await apiFetch('/auth/me', { skipLoginPrompt: true });
+    localStorage.setItem('hazm-user', JSON.stringify(state.user));
+    updateSessionButton();
+    return true;
+  } catch {
+    clearSession();
+    return false;
+  }
+}
+
+async function login(event) {
+  event.preventDefault();
+  const username = document.getElementById('loginUsername').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const error = document.getElementById('loginError');
+  const submit = document.querySelector('#loginForm button[type="submit"]');
+  error.hidden = true;
+  setBusy(submit, true, 'جارٍ التحقق…');
+
+  try {
+    const result = await apiFetch('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+      skipLoginPrompt: true,
+    });
+    state.token = result.access_token;
+    state.user = result.user || { username };
+    localStorage.setItem('hazm-access-token', state.token);
+    localStorage.setItem('hazm-user', JSON.stringify(state.user));
+    updateSessionButton();
+    closeModal('loginModal');
+    showToast('تم تسجيل الدخول بنجاح.', 'success');
+    await loadPageData(state.currentPage);
+  } catch (exception) {
+    error.textContent = exception.message || 'تعذر تسجيل الدخول. تحقق من البيانات.';
+    error.hidden = false;
+  } finally {
+    setBusy(submit, false);
+  }
+}
+
+async function logout() {
+  try {
+    await apiFetch('/auth/logout', { method: 'POST', skipLoginPrompt: true });
+  } catch {
+    // Local logout remains correct even when the session has already expired.
+  }
+  clearSession();
+  showToast('تم إنهاء الجلسة.', 'info');
+  renderPublicDashboard();
+}
+
+function requireSession() {
+  if (state.token) return true;
+  openLoginModal();
+  showToast('سجّل الدخول للوصول إلى بيانات السلامة.', 'info');
+  return false;
 }
 
 function navigateTo(pageName) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById(pageName + 'Page')?.classList.add('active');
-  document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
-  document.querySelector(`[data-page="${pageName}"]`)?.classList.add('active');
+  document.querySelectorAll('.page').forEach((page) => page.classList.remove('active'));
+  document.getElementById(`${pageName}Page`)?.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach((nav) => nav.classList.toggle('active', nav.dataset.page === pageName));
   state.currentPage = pageName;
-  updatePageTitle();
+  document.getElementById('pageTitle').textContent = PAGES[pageName] || PAGES.dashboard;
+  document.getElementById('breadcrumbPage').textContent = PAGES[pageName] || PAGES.dashboard;
+  history.replaceState(null, '', `#${pageName}`);
   loadPageData(pageName);
 }
 
 async function loadPageData(pageName) {
-  await ensureLogin();
-  ({ dashboard:loadDashboard, cameras:loadCameras, detection:loadDetectionHistory, chatbot:loadChatHistory, incidents:loadIncidents, risk:loadRisks, inspections:loadInspections, reports:loadReports }[pageName] || (()=>{}))();
+  if (!requireSession()) return;
+  const loaders = {
+    dashboard: loadDashboard,
+    cameras: loadCameras,
+    detection: loadDetectionHistory,
+    chatbot: loadChatHistory,
+    incidents: loadIncidents,
+    risk: loadRisks,
+    inspections: loadInspections,
+    reports: loadReports,
+  };
+  await (loaders[pageName] || loadDashboard)();
+}
+
+function renderPublicDashboard() {
+  ['camerasCount', 'detectionsCount', 'incidentsCount', 'chatsCount'].forEach((id) => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = '—';
+  });
+  const message = '<div class="empty-state"><strong>لوحة متابعة مركزية وآمنة</strong><p>سجّل الدخول لعرض مؤشرات الموقع والحوادث والكاميرات.</p><button class="btn btn-primary" type="button" onclick="openLoginModal()">تسجيل الدخول</button></div>';
+  document.getElementById('recentIncidents').innerHTML = message;
+  document.getElementById('recentDetections').innerHTML = message;
 }
 
 async function loadDashboard() {
   try {
     const data = await apiFetch('/dashboard/overview');
-    document.getElementById('camerasCount').textContent = fmt(data.counters.cameras_active);
-    document.getElementById('detectionsCount').textContent = (data.last_detections || []).length;
-    document.getElementById('incidentsCount').textContent = fmt(data.counters.incidents_open);
+    const counters = data.counters || {};
+    document.getElementById('camerasCount').textContent = counters.cameras_active ?? '—';
+    document.getElementById('detectionsCount').textContent = asArray(data.last_detections).length;
+    document.getElementById('incidentsCount').textContent = counters.incidents_open ?? '—';
     document.getElementById('chatsCount').textContent = state.chatHistory.length;
-    document.getElementById('recentIncidents').innerHTML = (data.last_incidents || []).map(x => `<div class="incident-item"><strong>${x.title}</strong><small>${x.created_at || ''}</small></div>`).join('') || `<div class="loading">${t('no_incidents')}</div>`;
-    document.getElementById('recentDetections').innerHTML = (data.last_detections || []).map(x => `<div class="incident-item"><strong>${x.event_type}</strong><small>${x.created_at || ''}</small></div>`).join('') || `<div class="loading">${t('no_detections')}</div>`;
-updateSystemStatus(true);
-  } catch (e) { showError('recentIncidents', e); showError('recentDetections', e); }
+    renderActivityList('recentIncidents', asArray(data.last_incidents), 'title');
+    renderActivityList('recentDetections', asArray(data.last_detections), 'event_type');
+  } catch (error) {
+    renderError('recentIncidents', error);
+    renderError('recentDetections', error);
+  }
+}
+
+function renderActivityList(targetId, rows, titleKey) {
+  const target = document.getElementById(targetId);
+  if (!target) return;
+  target.innerHTML = rows.length
+    ? rows.slice(0, 6).map((row) => `<article class="activity-row"><strong>${escapeHtml(row[titleKey] || 'حدث سلامة')}</strong><small>${formatDate(row.created_at)}</small></article>`).join('')
+    : '<div class="empty-state"><strong>لا توجد سجلات حديثة</strong><p>ستظهر هنا التحديثات فور تسجيلها.</p></div>';
+}
+
+function renderError(targetId, error) {
+  const target = document.getElementById(targetId);
+  if (target) target.innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
 }
 
 async function loadCameras() {
-  const el = document.getElementById('camerasGrid');
+  const target = document.getElementById('camerasGrid');
   try {
-    const cams = await apiFetch('/cameras');
-    el.innerHTML = cams.map(c => `<div class="camera-card"><h4>${c.name}</h4><p>${c.site} - ${c.location}</p><p>${t('status_label')}: <strong>${c.status}</strong></p><button class="btn btn-secondary" onclick="checkCameraHealth(${c.id})">${t('health')}</button></div>`).join('') || `<div class="loading">${t('no_cameras')}</div>`;
-  } catch (e) { showError('camerasGrid', e); }
+    const cameras = asArray(await apiFetch('/cameras'));
+    target.innerHTML = cameras.length
+      ? cameras.map((camera) => `<article class="camera-card"><div class="camera-card-top"><span class="camera-status ${escapeHtml(camera.status || 'unknown')}"></span><span>${escapeHtml(camera.status || 'unknown')}</span></div><h4>${escapeHtml(camera.name)}</h4><p>${escapeHtml(camera.site || '—')} · ${escapeHtml(camera.location || '—')}</p><button class="btn btn-secondary" type="button" onclick="checkCameraHealth(${Number(camera.id)})">فحص الحالة</button></article>`).join('')
+      : '<div class="empty-state"><strong>لا توجد كاميرات مسجلة</strong><p>أضف أول كاميرا لبدء المراقبة.</p></div>';
+  } catch (error) {
+    renderError('camerasGrid', error);
+  }
 }
 
-async function checkCameraHealth(id){
-  try{ const h = await apiFetch(`/cameras/${id}/health`); alert(`${t('camera_health')} ${id}: ${h.status}`);}catch(e){alert(e.message)}
+async function checkCameraHealth(id) {
+  try {
+    const health = await apiFetch(`/cameras/${id}/health`);
+    showToast(`حالة الكاميرا: ${health.status || 'غير معروفة'}`, health.status === 'healthy' ? 'success' : 'info');
+  } catch (error) {
+    showToast(error.message, 'error');
+  }
 }
 
 function showAddCameraModal() {
-  const name = prompt(t('camera_name_prompt')); if (!name) return;
-  apiFetch('/cameras', { method:'POST', body: JSON.stringify({ name, site:'Plant-1', location:'Area-A', stream_url:'rtsp://demo' }) }).then(loadCameras).catch(e=>alert(e.message));
+  document.getElementById('cameraName').value = '';
+  document.getElementById('cameraUrl').value = '';
+  document.getElementById('addCameraModal')?.classList.add('active');
+  document.getElementById('cameraName')?.focus();
+}
+
+async function addCamera() {
+  const name = document.getElementById('cameraName').value.trim();
+  const streamUrl = document.getElementById('cameraUrl').value.trim();
+  if (!name || !streamUrl) {
+    showToast('أدخل اسم الكاميرا ورابط البث.', 'error');
+    return;
+  }
+  try {
+    await apiFetch('/cameras', { method: 'POST', body: JSON.stringify({ name, site: 'غير محدد', location: 'غير محدد', stream_url: streamUrl }) });
+    closeModal('addCameraModal');
+    showToast('تمت إضافة الكاميرا.', 'success');
+    loadCameras();
+  } catch (error) {
+    showToast(error.message, 'error');
+  }
 }
 
 function setupDetectionUpload() {
-  const fileInput = document.getElementById('detectionFile');
-  const upload = document.getElementById('uploadArea');
-  fileInput?.addEventListener('change', () => {
-    const f = fileInput.files[0];
-    if (!f) return;
+  const input = document.getElementById('detectionFile');
+  const area = document.getElementById('uploadArea');
+  const acceptFile = (file) => {
+    if (!file?.type.startsWith('image/')) {
+      showToast('اختر ملف صورة صالحاً.', 'error');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      showToast('حجم الصورة يجب ألا يتجاوز 10MB.', 'error');
+      return;
+    }
     const reader = new FileReader();
-    reader.onload = () => { document.getElementById('previewImage').src = reader.result; document.getElementById('detectionPreview').style.display = 'block'; document.getElementById('detectBtn').style.display = 'inline-flex'; };
-    reader.readAsDataURL(f);
+    reader.onload = () => {
+      document.getElementById('previewImage').src = reader.result;
+      document.getElementById('detectionPreview').style.display = 'block';
+      document.getElementById('detectBtn').style.display = 'inline-flex';
+    };
+    reader.readAsDataURL(file);
+  };
+  input?.addEventListener('change', () => acceptFile(input.files?.[0]));
+  area?.addEventListener('dragover', (event) => { event.preventDefault(); area.classList.add('is-dragover'); });
+  area?.addEventListener('dragleave', () => area.classList.remove('is-dragover'));
+  area?.addEventListener('drop', (event) => {
+    event.preventDefault();
+    area.classList.remove('is-dragover');
+    const file = event.dataTransfer.files?.[0];
+    if (file) {
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      input.files = transfer.files;
+      acceptFile(file);
+    }
   });
-  upload?.addEventListener('click', ()=>fileInput.click());
 }
 
 async function detectObjects() {
-  const file = document.getElementById('detectionFile').files[0];
+  const file = document.getElementById('detectionFile').files?.[0];
+  const button = document.getElementById('detectBtn');
   if (!file) return;
-  const fd = new FormData();
-  fd.append('image', file);
-  fd.append('zones_json', JSON.stringify([{ id:'restricted-1', type:'restricted', polygon:[[0,0],[0,600],[300,600],[300,0]] }]));
+  setBusy(button, true, 'جارٍ التحليل…');
   try {
-    const data = await apiFetch('/vision/detect/image', { method:'POST', body: fd, headers:{} });
-    document.getElementById('detectionResults').innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+    const body = new FormData();
+    body.append('image', file);
+    const result = await apiFetch('/vision/detect/image', { method: 'POST', body });
+    const objects = asArray(result.objects || result.detections);
+    document.getElementById('detectionResults').innerHTML = `<section class="result-summary"><strong>اكتمل التحليل</strong><span>${objects.length} كائن/ملاحظة مكتشفة</span></section>${objects.length ? `<div class="detection-list">${objects.map((object) => `<div class="detection-chip"><strong>${escapeHtml(object.class || object.label || 'كائن')}</strong><span>${Math.round(Number(object.confidence || 0) * 100)}%</span></div>`).join('')}</div>` : '<div class="empty-state"><strong>لم تُسجل كائنات مطابقة</strong><p>راجع جودة الصورة أو إعدادات النموذج.</p></div>'}`;
+    showToast('اكتمل تحليل الصورة.', 'success');
     loadDetectionHistory();
-  } catch (e) { showError('detectionResults', e); }
-}
-
-async function loadDetectionHistory(){
-  try{ const rows = await apiFetch('/vision/events');
-    document.getElementById('detectionHistory').innerHTML = rows.map(r=>`<div class="incident-item"><strong>${r.event_type}</strong><small>${r.created_at}</small></div>`).join('') || `<div class="loading">${t('no_data')}</div>`;
-  } catch(e){ showError('detectionHistory', e); }
-}
-
-function loadChatHistory(){
-  const el = document.getElementById('chatMessages');
-  const q1 = state.language === 'ar' ? 'ما هي إجراءات السلامة الأساسية؟' : 'What are the basic safety procedures?';
-  const q2 = state.language === 'ar' ? 'كيف أبلغ عن حادثة؟' : 'How do I report an incident?';
-  const q3 = state.language === 'ar' ? 'ما هي معايير ISO 45001؟' : 'What are ISO 45001 standards?';
-  const base = `<div class="chat-welcome"><h4>${t('chatbot_welcome')}</h4><p>${t('chatbot_help')}</p><div class="quick-questions"><button class="quick-btn" onclick="sendQuickQuestion('${q1.replace(/'/g, "\\'")}')">${t('quick_safety')}</button><button class="quick-btn" onclick="sendQuickQuestion('${q2.replace(/'/g, "\\'")}')">${t('quick_report')}</button><button class="quick-btn" onclick="sendQuickQuestion('${q3.replace(/'/g, "\\'")}')">${t('quick_iso')}</button></div></div>`;
-  el.innerHTML = base + state.chatHistory.map(m=>`<div class="chat-bubble ${m.role==='user'?'user':'bot'}">${m.text}</div>`).join('');
-}
-
-function sendQuickQuestion(q){ document.getElementById('chatInput').value=q; sendChat(); }
-function clearChat(){ state.chatHistory=[]; localStorage.setItem('chatHistory','[]'); loadChatHistory(); }
-
-async function sendChat(){
-  const input = document.getElementById('chatInput');
-  const msg = input.value.trim(); if (!msg) return;
-  state.chatHistory.push({ role:'user', text:msg });
-  input.value='';
-  try {
-    const data = await apiFetch('/assistant/chat', { method:'POST', body: JSON.stringify({ message: msg }) });
-    state.chatHistory.push({ role:'bot', text: data.reply });
-  } catch (e) {
-    state.chatHistory.push({ role:'bot', text: `${t('chat_error')}: ${e.message}` });
+  } catch (error) {
+    renderError('detectionResults', error);
+  } finally {
+    setBusy(button, false);
   }
-  localStorage.setItem('chatHistory', JSON.stringify(state.chatHistory));
+}
+
+async function loadDetectionHistory() {
+  try {
+    const rows = asArray(await apiFetch('/vision/events'));
+    document.getElementById('detectionHistory').innerHTML = rows.length
+      ? rows.slice(0, 20).map((row) => `<article class="activity-row"><strong>${escapeHtml(row.event_type || row.type || 'حدث كشف')}</strong><small>${formatDate(row.created_at)}</small></article>`).join('')
+      : '<div class="empty-state"><strong>لا يوجد سجل كشف</strong><p>سيظهر السجل بعد أول تحليل ناجح.</p></div>';
+  } catch (error) {
+    renderError('detectionHistory', error);
+  }
+}
+
+function loadChatHistory() {
+  const target = document.getElementById('chatMessages');
+  if (!target) return;
+  const welcome = '<div class="chat-welcome"><p class="eyebrow">مساعد السلامة</p><h4>كيف يمكنني مساعدتك اليوم؟</h4><p>اسأل عن إجراءات السلامة أو الإبلاغ أو متطلبات الموقع.</p><div class="quick-questions"><button class="quick-btn" onclick="sendQuickQuestion(\'ما هي إجراءات السلامة الأساسية؟\')">إجراءات السلامة</button><button class="quick-btn" onclick="sendQuickQuestion(\'كيف أبلغ عن حادثة؟\')">الإبلاغ عن حادثة</button><button class="quick-btn" onclick="sendQuickQuestion(\'ما هي معايير ISO 45001؟\')">معايير ISO 45001</button></div></div>';
+  target.innerHTML = welcome + state.chatHistory.map((message) => `<div class="chat-bubble ${message.role === 'user' ? 'user-bubble' : 'assistant-bubble'}">${escapeHtml(message.text)}</div>`).join('');
+  target.scrollTop = target.scrollHeight;
+}
+
+function sendQuickQuestion(question) {
+  document.getElementById('chatInput').value = question;
+  sendChat();
+}
+
+function clearChat() {
+  state.chatHistory = [];
+  localStorage.setItem('hazm-chat-history', '[]');
   loadChatHistory();
 }
 
-async function loadIncidents(){
-  try{ const rows = await apiFetch('/incidents');
-    document.getElementById('incidentsList').innerHTML = rows.map(i=>`<div class="card" style="margin-bottom:1rem"><div class="card-body"><h4>${i.title}</h4><p>${t('risk_label')}: ${i.risk_score}</p><small>${i.status}</small></div></div>`).join('') || `<div class="loading">${t('no_incidents')}</div>`;
-  } catch(e){ showError('incidentsList', e); }
+async function sendChat() {
+  if (!requireSession()) return;
+  const input = document.getElementById('chatInput');
+  const message = input.value.trim();
+  if (!message) return;
+  state.chatHistory.push({ role: 'user', text: message });
+  input.value = '';
+  loadChatHistory();
+  try {
+    const result = await apiFetch('/assistant/chat', { method: 'POST', body: JSON.stringify({ message }) });
+    state.chatHistory.push({ role: 'assistant', text: result.reply || result.answer || 'لم أتمكن من صياغة رد الآن.' });
+  } catch (error) {
+    state.chatHistory.push({ role: 'assistant', text: `تعذر إرسال السؤال: ${error.message}` });
+  }
+  localStorage.setItem('hazm-chat-history', JSON.stringify(state.chatHistory.slice(-50)));
+  loadChatHistory();
 }
 
-function showAddIncidentModal(){
-  const title = prompt(t('incident_title_prompt')); if(!title) return;
-  apiFetch('/incidents', {method:'POST', body: JSON.stringify({ title, description:'Demo', site:'Plant-1', department:'Operations', severity:3, likelihood:3, status:'open' })}).then(loadIncidents).catch(e=>alert(e.message));
+async function loadIncidents() {
+  try {
+    state.incidents = asArray(await apiFetch('/incidents'));
+    filterIncidents();
+  } catch (error) {
+    renderError('incidentsList', error);
+  }
 }
 
-async function loadRisks(){
-  try{ const rows = await apiFetch('/risks');
-    document.getElementById('riskList').innerHTML = rows.map(r=>`<div class="card" style="margin-bottom:1rem"><div class="card-body"><h4>${r.hazard}</h4><p>${t('residual_label')}: ${r.residual_risk}</p><small>${r.site}</small></div></div>`).join('') || `<div class="loading">${t('no_risks')}</div>`;
-  }catch(e){ showError('riskList', e); }
+function filterIncidents() {
+  const severity = document.getElementById('severityFilter').value;
+  const rows = severity ? state.incidents.filter((row) => String(row.severity).toLowerCase() === severity) : state.incidents;
+  document.getElementById('incidentsList').innerHTML = rows.length
+    ? rows.map((incident) => `<article class="incident-card"><div><span class="severity severity-${escapeHtml(String(incident.severity || 'medium').toLowerCase())}">${escapeHtml(incident.severity || 'medium')}</span><h4>${escapeHtml(incident.title)}</h4><p>${escapeHtml(incident.description || 'لا يوجد وصف')}</p></div><small>${escapeHtml(incident.status || 'open')} · ${formatDate(incident.created_at)}</small></article>`).join('')
+    : '<div class="empty-state"><strong>لا توجد حوادث مطابقة</strong><p>تظهر الحوادث التي تم الإبلاغ عنها في هذه المساحة.</p></div>';
 }
 
-function showAddRiskModal(){
-  const hazard=prompt(t('hazard_prompt')); if(!hazard) return;
-  apiFetch('/risks',{method:'POST',body:JSON.stringify({hazard,site:'Plant-1',department:'Operations',controls:'PPE',severity:4,likelihood:3})}).then(loadRisks).catch(e=>alert(e.message));
+function showAddIncidentModal() {
+  document.getElementById('incidentTitle').value = '';
+  document.getElementById('incidentDescription').value = '';
+  document.getElementById('addIncidentModal')?.classList.add('active');
+  document.getElementById('incidentTitle')?.focus();
 }
 
-async function loadInspections(){
-  try{ const rows = await apiFetch('/inspections');
-    document.getElementById('inspectionsList').innerHTML = rows.map(i=>`<div class="card" style="margin-bottom:1rem"><div class="card-body"><h4>${i.site} - ${i.department}</h4><p>${t('status_label')}: ${i.status}</p><small>${i.scheduled_date}</small></div></div>`).join('') || `<div class="loading">${t('no_inspections')}</div>`;
-  }catch(e){ showError('inspectionsList', e); }
+async function submitIncident() {
+  const title = document.getElementById('incidentTitle').value.trim();
+  const description = document.getElementById('incidentDescription').value.trim();
+  const severity = document.getElementById('incidentSeverity').value;
+  if (!title || !description) {
+    showToast('العنوان والوصف مطلوبان.', 'error');
+    return;
+  }
+  try {
+    await apiFetch('/incidents', { method: 'POST', body: JSON.stringify({ title, description, site: 'غير محدد', department: 'غير محدد', severity, likelihood: 3, status: 'open' }) });
+    closeModal('addIncidentModal');
+    showToast('تم تسجيل الحادثة.', 'success');
+    loadIncidents();
+  } catch (error) {
+    showToast(error.message, 'error');
+  }
 }
 
-function showAddInspectionModal(){
-  apiFetch('/inspections',{method:'POST',body:JSON.stringify({site:'Plant-1',department:'Operations',template_id:1,scheduled_date:new Date().toISOString().slice(0,10)})}).then(loadInspections).catch(e=>alert(e.message));
+async function loadRisks() {
+  try {
+    const rows = asArray(await apiFetch('/risks'));
+    document.getElementById('riskList').innerHTML = rows.length
+      ? rows.map((risk) => `<article class="incident-card"><div><h4>${escapeHtml(risk.hazard || 'خطر')}</h4><p>${escapeHtml(risk.controls || 'لا توجد ضوابط مسجلة')}</p></div><small>المتبقي: ${escapeHtml(risk.residual_risk ?? '—')}</small></article>`).join('')
+      : '<div class="empty-state"><strong>لا توجد تقييمات مخاطر</strong><p>أضف تقييماً لتظهر الأولويات هنا.</p></div>';
+  } catch (error) {
+    renderError('riskList', error);
+  }
 }
 
-async function loadReports(){
-  try { const data = await apiFetch('/reports/weekly');
-    document.getElementById('reportsList').innerHTML = `<div class="card"><div class="card-body"><h4>${t('weekly_report')}</h4><pre>${JSON.stringify(data,null,2)}</pre></div></div>`;
-  } catch(e){ showError('reportsList', e); }
+async function showAddRiskModal() {
+  const hazard = window.prompt('اكتب وصف الخطر:');
+  if (!hazard) return;
+  try {
+    await apiFetch('/risks', { method: 'POST', body: JSON.stringify({ hazard, site: 'غير محدد', department: 'غير محدد', controls: 'قيد المراجعة', severity: 3, likelihood: 3 }) });
+    showToast('تمت إضافة تقييم المخاطر.', 'success');
+    loadRisks();
+  } catch (error) { showToast(error.message, 'error'); }
 }
 
-async function generateReport(){
-  try { const data = await apiFetch('/reports/export?type=weekly'); alert(`${t('generated')}: ${data.filename}`); } catch(e){ alert(e.message); }
+async function loadInspections() {
+  try {
+    const rows = asArray(await apiFetch('/inspections/inspections'));
+    document.getElementById('inspectionsList').innerHTML = rows.length
+      ? rows.map((inspection) => `<article class="incident-card"><div><h4>${escapeHtml(inspection.site || 'موقع غير محدد')}</h4><p>${escapeHtml(inspection.department || '—')}</p></div><small>${escapeHtml(inspection.status || 'scheduled')} · ${formatDate(inspection.scheduled_date)}</small></article>`).join('')
+      : '<div class="empty-state"><strong>لا توجد تفتيشات مجدولة</strong><p>جدول أول تفتيش لبدء المتابعة.</p></div>';
+  } catch (error) { renderError('inspectionsList', error); }
 }
-async function exportReports(){ return generateReport(); }
 
-function toggleTheme(){ state.theme = state.theme==='light'?'dark':'light'; document.body.classList.toggle('dark-theme'); localStorage.setItem('theme',state.theme); document.getElementById('themeIcon').textContent = state.theme==='dark'?'☀️':'🌙'; }
-function toggleLanguage(){ state.language = state.language==='ar'?'en':'ar'; localStorage.setItem('language',state.language); applyTranslations(); updatePageTitle(); }
+async function showAddInspectionModal() {
+  try {
+    await apiFetch('/inspections/inspections', { method: 'POST', body: JSON.stringify({ site: 'غير محدد', department: 'السلامة', template_id: 1, scheduled_date: new Date().toISOString().slice(0, 10) }) });
+    showToast('تمت جدولة التفتيش.', 'success');
+    loadInspections();
+  } catch (error) { showToast(error.message, 'error'); }
+}
+
+async function loadReports() {
+  try {
+    const report = await apiFetch('/reports/weekly');
+    document.getElementById('reportsList').innerHTML = `<article class="report-card"><span>أحدث تقرير أسبوعي</span><h4>${escapeHtml(report.title || 'ملخص السلامة الأسبوعي')}</h4><p>حالة التقرير: ${escapeHtml(report.status || 'متاح')}</p><button class="btn btn-secondary" type="button" onclick="generateReport()">تصدير التقرير</button></article>`;
+  } catch (error) { renderError('reportsList', error); }
+}
+
+async function generateReport() {
+  try {
+    const result = await apiFetch('/reports/export?type=weekly');
+    showToast(`تم تجهيز التقرير${result.filename ? `: ${result.filename}` : ''}`, 'success');
+  } catch (error) { showToast(error.message, 'error'); }
+}
+
+function exportReports() { return generateReport(); }
+
+function toggleTheme() {
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
+  document.body.classList.toggle('dark-theme', state.theme === 'dark');
+  localStorage.setItem('hazm-theme', state.theme);
+  document.getElementById('themeIcon').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+}
+
+function toggleLanguage() {
+  state.language = state.language === 'ar' ? 'en' : 'ar';
+  document.documentElement.lang = state.language;
+  document.documentElement.dir = state.language === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('langText').textContent = state.language === 'ar' ? 'EN' : 'عر';
+  localStorage.setItem('hazm-language', state.language);
+  showToast(state.language === 'ar' ? 'تم تفعيل العربية.' : 'English mode is active.', 'info');
+}
 
 document.addEventListener('DOMContentLoaded', async () => {
-  if (state.theme==='dark'){ document.body.classList.add('dark-theme'); document.getElementById('themeIcon').textContent='☀️'; }
-  document.querySelectorAll('.nav-item').forEach(nav => nav.addEventListener('click', e => { e.preventDefault(); navigateTo(nav.getAttribute('data-page')); }));
+  document.body.classList.toggle('dark-theme', state.theme === 'dark');
+  document.getElementById('themeIcon').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+  document.documentElement.lang = state.language;
+  document.documentElement.dir = state.language === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('langText').textContent = state.language === 'ar' ? 'EN' : 'عر';
+
+  document.querySelectorAll('.nav-item').forEach((nav) => nav.addEventListener('click', (event) => {
+    event.preventDefault();
+    navigateTo(nav.dataset.page);
+  }));
+  document.getElementById('sidebarToggle')?.addEventListener('click', () => document.getElementById('sidebar')?.classList.toggle('collapsed'));
   document.getElementById('themeToggle')?.addEventListener('click', toggleTheme);
   document.getElementById('langToggle')?.addEventListener('click', toggleLanguage);
-  document.getElementById('chatInput')?.addEventListener('keypress', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } });
+  document.getElementById('loginForm')?.addEventListener('submit', login);
+  document.getElementById('chatInput')?.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendChat(); }
+  });
+  document.querySelectorAll('.modal').forEach((modal) => modal.addEventListener('click', (event) => {
+    if (event.target === modal) modal.classList.remove('active');
+  }));
+
   setupDetectionUpload();
-  applyTranslations();
-startHealthMonitor();
-  await ensureLogin();
-  loadPageData('dashboard');
+  updateSessionButton();
+  startHealthMonitor();
+  const initialPage = location.hash.slice(1);
+  if (PAGES[initialPage]) navigateTo(initialPage);
+  else if (await hydrateSession()) loadDashboard();
+  else renderPublicDashboard();
 });

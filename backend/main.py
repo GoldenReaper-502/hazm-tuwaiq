@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 # Import Authentication System
 from backend.auth import Permission, User, UserRole, auth_system, get_current_user
 from backend.platform.bootstrap import seed_demo_data
+from backend.platform.config import settings
 from backend.platform.enterprise_features import (
     build_board_report,
     calculate_safety_maturity_score,
@@ -79,22 +80,20 @@ app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(RateLimitMiddleware)
 
 # CORS Middleware
+# لا يسمح المتصفح بالكوكيز/الاعتمادات مع origin عام. تضبط القيم من CORS_ORIGINS.
+cors_origins = settings.cors_origins
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # In production, specify exact domains
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=cors_origins,
+    allow_credentials="*" not in cors_origins,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept"],
 )
 
 # Mount static files (Frontend)
-frontend_path = os.path.join(os.path.dirname(__file__), "..", "frontend")
-if os.path.exists(frontend_path):
-    app.mount(
-        "/assets",
-        StaticFiles(directory=os.path.join(frontend_path, "assets")),
-        name="assets",
-    )
+frontend_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend"))
+if os.path.isdir(frontend_path):
+    app.mount("/static", StaticFiles(directory=frontend_path), name="frontend-static")
 
 
 # ==================== Module Imports ====================
@@ -348,27 +347,16 @@ def get_dashboard(authorization: str = Header(None)):
 # ==================== Public Endpoints ====================
 
 
-@app.get("/", tags=["🏠 Home"])
+@app.get("/", tags=["🏠 Home"], include_in_schema=False)
 def root():
-    """
-    Root endpoint - Platform information
-    """
-    return {
-        "phenomenon": "HAZM TUWAIQ",
-        "tagline": "Before HAZM TUWAIQ ≠ After HAZM TUWAIQ",
-        "version": "4.0.0",
-        "status": "PRODUCTION-READY",
-        "description": "منصة السلامة الذكية مع وعي سياقي كامل",
-        "philosophy": "ليس منتجاً يُباع... بل معيار يُفرض",
-        "endpoints": {
-            "login": "/api/auth/login",
-            "dashboard": "/api/dashboard",
-            "docs": "/api/docs",
-            "health": "/health",
-        },
-        "modules": MODULES_STATUS,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    }
+    """يقدّم لوحة التحكم المضمنة؛ وثائق API متاحة في /api/docs."""
+    index_path = os.path.join(frontend_path, "index.html")
+    if os.path.isfile(index_path):
+        return FileResponse(index_path)
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Frontend files are not available in this deployment."},
+    )
 
 
 @app.get("/health", tags=["🏥 Health"])
@@ -547,22 +535,12 @@ def docs_redirect():
 # ==================== Frontend Routes ====================
 
 
-@app.get("/login", tags=["🌐 Frontend"])
-def login_page():
-    """Serve login page"""
-    return FileResponse(os.path.join(frontend_path, "login.html"))
-
-
-@app.get("/dashboard", tags=["🌐 Frontend"])
-def dashboard_page():
-    """Serve dashboard page"""
-    return FileResponse(os.path.join(frontend_path, "dashboard.html"))
-
-
-@app.get("/home", tags=["🌐 Frontend"])
-def home_page():
-    """Serve home page"""
-    return FileResponse(os.path.join(frontend_path, "index.html"))
+@app.get("/login", tags=["🌐 Frontend"], include_in_schema=False)
+@app.get("/dashboard", tags=["🌐 Frontend"], include_in_schema=False)
+@app.get("/home", tags=["🌐 Frontend"], include_in_schema=False)
+def frontend_page():
+    """يوحّد مسارات الواجهة على لوحة التحكم التي تتضمن دخولاً آمناً."""
+    return root()
 
 
 # ==================== API v1 Routers ====================
