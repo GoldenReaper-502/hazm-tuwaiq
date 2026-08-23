@@ -8,7 +8,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 # ═══════════════════════════════════════════════════════════
 # ENUMS
@@ -111,8 +111,8 @@ class Prediction(BaseModel):
     accuracy_score: Optional[float] = None  # Filled after validation
     was_accurate: Optional[bool] = None
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "type": "incident_probability",
                 "target": "Zone-A",
@@ -127,6 +127,7 @@ class Prediction(BaseModel):
                 ],
             }
         }
+    )
 
 
 class TrendAnalysis(BaseModel):
@@ -351,8 +352,8 @@ class ProactiveRecommendation(BaseModel):
     created_at: datetime = Field(default_factory=datetime.now)
     expires_at: Optional[datetime] = None
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "title": "Increase supervision during peak hours",
                 "title_ar": "زيادة الإشراف خلال ساعات الذروة",
@@ -370,6 +371,7 @@ class ProactiveRecommendation(BaseModel):
                 ],
             }
         }
+    )
 
 
 # ═══════════════════════════════════════════════════════════

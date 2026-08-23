@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import binascii
 import json
 import logging
 import os
@@ -11,16 +12,23 @@ from pathlib import Path
 from threading import Lock
 from typing import Any, Dict, List, Optional
 
-import ai_engine
-import cctv
-import export_utils
-import report_generator
 from dotenv import load_dotenv
+
+try:  # يعمل عند الاستيراد كحزمة: backend.app
+    from . import ai_engine, cctv, export_utils, llm, report_generator
+except ImportError:  # يعمل داخل حاوية النشر التي تشغّل app:app مباشرةً
+    import ai_engine
+    import cctv
+    import export_utils
+    import llm
+    import report_generator
 from fastapi import FastAPI, File, Header, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
+
+load_dotenv()
 
 APP_NAME = "Hazm Tuwaiq API"
 APP_VERSION = "0.1.0"
@@ -54,8 +62,6 @@ def require_api_key(x_api_key: Optional[str]) -> None:
 # App
 # =========================
 app = FastAPI(title=APP_NAME, version=APP_VERSION)
-
-load_dotenv()
 
 # CORS configuration from env or default to allow all origins
 cors_origins = os.getenv("CORS_ORIGINS", "*").split(",")
@@ -130,9 +136,11 @@ def new_id(prefix: str, counter: int) -> str:
 # Detection & Chat Models (New)
 # =========================
 class DetectionRequest(BaseModel):
-    """نموذج طلب الكشف - يحتوي على صورة بصيغة base64"""
+    """نموذج طلب الكشف - يحتوي على صورة بصيغة base64."""
 
-    frame_data: str = Field(..., description="صورة base64 من الكاميرا")
+    frame_data: str = Field(
+        ..., max_length=15_000_000, description="صورة base64 من الكاميرا"
+    )
     timestamp: Optional[str] = None
 
 
@@ -358,8 +366,6 @@ def system_status():
         try:
             # Check if we have API keys configured (priority: Gemini > OpenAI > Anthropic)
             import os
-
-            from backend import llm
 
             if os.getenv("GEMINI_API_KEY"):
                 llm_available = True
@@ -835,10 +841,15 @@ async def detect_frame(
 
         # Validate base64 data
         try:
-            image_data = base64.b64decode(payload.frame_data)
-        except Exception as e:
-            logger.error(f"Failed to decode base64 data: {e}")
-            raise HTTPException(status_code=400, detail="Invalid base64 data")
+            encoded_image = payload.frame_data.split(",", 1)[-1]
+            image_data = base64.b64decode(encoded_image, validate=True)
+        except (ValueError, binascii.Error) as exc:
+            logger.error("Failed to decode base64 image: %s", exc)
+            raise HTTPException(status_code=400, detail="Invalid base64 image payload") from exc
+
+        max_image_bytes = int(os.getenv("MAX_IMAGE_BYTES", "10485760"))
+        if len(image_data) > max_image_bytes:
+            raise HTTPException(status_code=413, detail="Image payload exceeds the configured size limit")
 
         # Call AI engine (modular) in threadpool to avoid blocking the event loop
         conf = float(os.getenv("YOLO_CONF", "0.25"))
@@ -865,9 +876,11 @@ async def detect_frame(
             timestamp=timestamp,
             objects=result.get("objects", []),
             raw_response={
-                "model": result.get("model", "baseline"),
+                "model": result.get("model", "unknown"),
+                "model_version": result.get("model_version", "unversioned"),
+                "is_mock": bool(result.get("is_mock", False)),
             },
-            is_valid=True,
+            is_valid=bool(result.get("available", False) and not result.get("is_mock", False)),
         )
 
         DB["detections"].append(detection.dict())
@@ -901,9 +914,15 @@ async def detect_frame(
 
     except HTTPException:
         raise
+    except ai_engine.ModelUnavailableError as exc:
+        logger.error("Vision model unavailable: %s", exc)
+        raise HTTPException(status_code=503, detail="Vision model is unavailable") from exc
+    except ai_engine.ModelInferenceError as exc:
+        logger.error("Vision inference failed: %s", exc)
+        raise HTTPException(status_code=422, detail="Image could not be processed") from exc
     except Exception as e:
-        logger.error(f"Detection error: {e}")
-        raise HTTPException(status_code=500, detail=f"Detection failed: {str(e)}")
+        logger.exception("Unexpected detection error")
+        raise HTTPException(status_code=500, detail="Detection failed") from e
 
 
 @app.get("/detections", response_model=List[DetectionResult])
@@ -1236,9 +1255,7 @@ async def chat(
         logger.info(f"Chat request: {payload.message[:50]}...")
 
         # Get or create session
-        session_id = (
-            payload.session_id or f"session_{int(datetime.utcnow().timestamp())}"
-        )
+        session_id = payload.session_id or f"session_{uuid.uuid4().hex}"
         if session_id not in DB["chat_sessions"]:
             DB["chat_sessions"][session_id] = []
 
@@ -1416,8 +1433,6 @@ def generate_chat_response(
 
     # Try real LLM first
     try:
-        from . import llm
-
         det_ctx = detection_result.dict() if detection_result is not None else None
         llm_resp = llm.generate_llm_response(
             user_message=user_message,
@@ -1444,7 +1459,7 @@ def generate_chat_response(
         # Fall through to fallback
 
     # Fallback rule-based response
-    fallback_prefix = "[Fallback Mode - Configure OPENAI_API_KEY for AI responses]\n\n"
+    fallback_prefix = "[وضع قواعد احتياطي — اضبط GEMINI_API_KEY أو OPENAI_API_KEY أو ANTHROPIC_API_KEY لردود LLM]\n\n"
 
     if "detection" in user_message.lower():
         count = len(detection_result.objects) if detection_result else 0
@@ -1506,9 +1521,8 @@ def clear_chat_session(
         del DB["chat_sessions"][session_id]
         logger.info(f"Chat session cleared: {session_id}")
 
-    return ApiMessage(message=f"Chat session {session_id} cleared")
+        return ApiMessage(message=f"Chat session {session_id} cleared")
 
-    return ApiMessage(message=f"Chat session {session_id} cleared")
 
 
 # =========================

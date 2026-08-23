@@ -8,7 +8,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 # ═══════════════════════════════════════════════════════════
 # ENUMS
@@ -116,8 +116,8 @@ class Organization(BaseModel):
     # Settings
     settings: Dict[str, Any] = Field(default_factory=dict)
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "name": "ACME Construction Co.",
                 "name_ar": "شركة أكمي للمقاولات",
@@ -129,6 +129,7 @@ class Organization(BaseModel):
                 "max_cameras": 50,
             }
         }
+    )
 
 
 class User(BaseModel):
@@ -186,8 +187,8 @@ class User(BaseModel):
     timezone: str = "Asia/Riyadh"
     preferences: Dict[str, Any] = Field(default_factory=dict)
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "username": "ahmed.saleh",
                 "email": "ahmed.saleh@acme.sa",
@@ -198,6 +199,7 @@ class User(BaseModel):
                 "status": "active",
             }
         }
+    )
 
 
 class Role(BaseModel):
@@ -229,8 +231,8 @@ class Role(BaseModel):
     created_by: Optional[str] = None
     updated_at: Optional[datetime] = None
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "name": "Safety Supervisor",
                 "name_ar": "مشرف السلامة",
@@ -238,6 +240,7 @@ class Role(BaseModel):
                 "permissions": ["PERM-VIEW-CAMERAS", "PERM-CREATE-INCIDENT"],
             }
         }
+    )
 
 
 class Permission(BaseModel):
@@ -265,8 +268,8 @@ class Permission(BaseModel):
     # Metadata
     created_at: datetime = Field(default_factory=datetime.now)
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "name": "View Live Cameras",
                 "name_ar": "مشاهدة الكاميرات المباشرة",
@@ -275,6 +278,7 @@ class Permission(BaseModel):
                 "scope": "camera",
             }
         }
+    )
 
 
 class Project(BaseModel):
@@ -309,8 +313,8 @@ class Project(BaseModel):
     created_at: datetime = Field(default_factory=datetime.now)
     updated_at: Optional[datetime] = None
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "name": "Riyadh Metro Station - Phase 2",
                 "name_ar": "محطة مترو الرياض - المرحلة الثانية",
@@ -319,6 +323,7 @@ class Project(BaseModel):
                 "status": "active",
             }
         }
+    )
 
 
 class Site(BaseModel):
@@ -352,8 +357,8 @@ class Site(BaseModel):
     is_active: bool = True
     created_at: datetime = Field(default_factory=datetime.now)
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "name": "Main Construction Area",
                 "name_ar": "منطقة البناء الرئيسية",
@@ -363,6 +368,7 @@ class Site(BaseModel):
                 "requires_ppe": ["helmet", "vest", "boots"],
             }
         }
+    )
 
 
 # ═══════════════════════════════════════════════════════════

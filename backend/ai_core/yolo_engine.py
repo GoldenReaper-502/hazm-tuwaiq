@@ -331,6 +331,7 @@ class YOLOEngine:
             Detection results
         """
         try:
+            cv2 = _get_cv2()
             image = cv2.imread(image_path)
             if image is None:
                 raise ValueError(f"Failed to load image: {image_path}")

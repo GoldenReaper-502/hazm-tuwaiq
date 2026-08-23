@@ -52,15 +52,25 @@ logs/
 *.sqlite
 *.sqlite3
 
-# Models
+# Models and training artifacts (store approved weights in private object storage)
 models/*.pth
 models/*.onnx
+*.pt
+*.ckpt
+*.engine
+artifacts/models/*
+artifacts/training/
+!artifacts/models/.gitkeep
 !models/.gitkeep
 
-# Data
+# Data (never commit camera frames, labels, or exported datasets)
 data/*.json
 data/*.csv
+data/ppe-v1/images/
+data/ppe-v1/labels/
 !data/.gitkeep
+!data/ppe-v1/.gitkeep
+!data/ppe-v1/data.yaml
 
 # Temporary files
 tmp/

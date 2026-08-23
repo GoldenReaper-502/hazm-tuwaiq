@@ -4,6 +4,7 @@ Complete integration with Authentication, RBAC, and all modules
 """
 
 import os
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -37,6 +38,22 @@ from backend.platform.middleware import (
 )
 from backend.platform.routers import ALL_ROUTERS
 
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """تهيئة المنصة مرة واحدة عند بدء التشغيل."""
+    seed_demo_data()
+    print("=" * 70)
+    print("HAZM TUWAIQ - Safety Phenomenon")
+    print("=" * 70)
+    print("Version: 4.0.0")
+    print("Status: PRODUCTION-READY")
+    print("Modules Status:")
+    for module, status in MODULES_STATUS.items():
+        print(f"  {module}: {'OPERATIONAL' if status else 'DISABLED'}")
+    print("=" * 70)
+    yield
+
+
 # Initialize FastAPI app
 app = FastAPI(
     title="HAZM TUWAIQ - The Safety Phenomenon",
@@ -53,6 +70,7 @@ app = FastAPI(
     docs_url="/api/docs",
     redoc_url="/api/redoc",
     openapi_url="/api/openapi.json",
+    lifespan=lifespan,
 )
 
 setup_logging()
@@ -579,28 +597,3 @@ async def internal_error_handler(request, exc):
             "message": "حدث خطأ داخلي في الخادم",
         },
     )
-
-
-# ==================== Startup Event ====================
-
-
-@app.on_event("startup")
-async def startup_event():
-    seed_demo_data()
-    """
-    Initialize platform on startup
-    """
-    print("=" * 70)
-    print("🌌 HAZM TUWAIQ - Safety Phenomenon")
-    print("=" * 70)
-    print(f"Version: 4.0.0")
-    print(f"Status: PRODUCTION-READY")
-    print(f"Philosophy: ليس منتجاً يُباع... بل معيار يُفرض")
-    print("=" * 70)
-    print("\n📦 Modules Status:")
-    for module, status in MODULES_STATUS.items():
-        status_icon = "✅" if status else "❌"
-        print(f"  {status_icon} {module}: {'OPERATIONAL' if status else 'DISABLED'}")
-    print("\n" + "=" * 70)
-    print("🚀 Platform ready for production use")
-    print("=" * 70)

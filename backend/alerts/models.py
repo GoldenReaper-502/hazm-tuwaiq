@@ -8,7 +8,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 # ═══════════════════════════════════════════════════════════
 # ENUMS
@@ -146,8 +146,8 @@ class Alert(BaseModel):
     # Notifications
     notifications_sent: List[Dict[str, Any]] = Field(default_factory=list)
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "type": "ppe_violation",
                 "severity": "high",
@@ -160,6 +160,7 @@ class Alert(BaseModel):
                 "organization_id": "ORG-12345678",
             }
         }
+    )
 
 
 class AlertRule(BaseModel):
@@ -209,8 +210,8 @@ class AlertRule(BaseModel):
     created_by: Optional[str] = None
     updated_at: Optional[datetime] = None
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "name": "PPE Violation - Critical",
                 "trigger_type": "ppe_violation",
@@ -222,6 +223,7 @@ class AlertRule(BaseModel):
                 "escalation_delay_minutes": 5,
             }
         }
+    )
 
 
 class AlertAction(BaseModel):
