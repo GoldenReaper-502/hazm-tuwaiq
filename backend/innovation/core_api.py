@@ -8,6 +8,7 @@ All responses are JSON-only, no HTML
 
 import json
 import logging
+import os
 import uuid
 from datetime import datetime
 from typing import Any, Dict, List, Optional
@@ -389,8 +390,13 @@ def detect_objects(request: DetectionRequest):
                     "simulation_mode": detection_data.get("simulation_mode", False),
                 }
 
+            else:
+                raise HTTPException(status_code=503, detail="No frame available from camera")
+
         else:
-            # Fallback to simulation
+            # لا نعرض كشفاً وهمياً إلا إذا سُمح به صراحة
+            if os.getenv("ALLOW_MOCK_INFERENCE", "false").lower() != "true":
+                raise HTTPException(status_code=503, detail="Local AI model is not available")
             detection_result = {
                 "detection_id": f"DET-{uuid.uuid4().hex[:8].upper()}",
                 "camera_id": request.camera_id or "CAM-001",
@@ -434,6 +440,8 @@ def detect_objects(request: DetectionRequest):
             message="Detection completed successfully",
         )
 
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(
             status_code=500, detail=create_response("error", None, str(e))
