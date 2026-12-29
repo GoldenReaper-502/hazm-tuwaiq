@@ -1,7 +1,8 @@
 import json
+import os
 from datetime import datetime, timedelta, timezone
 
-from backend.platform.auth import hash_password
+from backend.platform.auth import hash_password, verify_password
 from backend.platform.db import get_conn, init_db
 
 
@@ -26,6 +27,17 @@ def seed_demo_data() -> None:
             ("viewer", "View@123", "Viewer", "viewer", "Management", "HQ"),
             ("auditor", "Audit@123", "Internal Auditor", "auditor", "Compliance", "HQ"),
         ]
+        if os.getenv("APP_ENV", "development").strip().lower() in {"production", "prod"}:
+            # لا حسابات بكلمات مرور معروفة في الإنتاج
+            known = users
+            users = []
+            admin_password = os.getenv("ADMIN_PASSWORD", "")
+            for u, p, *_ in known:
+                row = conn.execute("SELECT password_hash FROM users WHERE username=?", (u,)).fetchone()
+                if row and verify_password(p, row["password_hash"]):
+                    conn.execute("DELETE FROM users WHERE username=?", (u,))
+            if len(admin_password) >= 12:
+                users = [("admin", admin_password, "Platform Admin", "admin", "HSE", "HQ")]
         for u, p, fn, r, d, s in users:
             if not conn.execute(
                 "SELECT 1 FROM users WHERE username=?", (u,)

@@ -1017,3 +1017,8 @@ html[dir="ltr"] .sidebar.collapsed + .main-content { margin-left: 70px; }
     html[dir="ltr"] .main-content,
     html[dir="ltr"] .sidebar.collapsed + .main-content { margin-left: 0; }
 }
+
+.is-hidden { display: none; }
+.sr-scroll { overflow-x: auto; }
+.sr-table { width: 100%; border-collapse: collapse; }
+.sr-table th, .sr-table td { padding: 8px; text-align: start; border-bottom: 1px solid rgba(128,128,128,.25); }

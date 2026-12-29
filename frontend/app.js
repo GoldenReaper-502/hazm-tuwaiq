@@ -5,6 +5,7 @@ const API_BASE_URL = (
 ).replace(/\/$/, '');
 
 const PAGES = {
+  smartrisk: 'التنبؤ بالمخاطر',
   dashboard: 'لوحة التحكم',
   cameras: 'الكاميرات',
   detection: 'الكشف الذكي',
@@ -237,6 +238,7 @@ async function loadPageData(pageName) {
     risk: loadRisks,
     inspections: loadInspections,
     reports: loadReports,
+    smartrisk: loadSmartRisk,
   };
   await (loaders[pageName] || loadDashboard)();
 }
@@ -246,7 +248,7 @@ function renderPublicDashboard() {
     const element = document.getElementById(id);
     if (element) element.textContent = '—';
   });
-  const message = '<div class="empty-state"><strong>لوحة متابعة مركزية وآمنة</strong><p>سجّل الدخول لعرض مؤشرات الموقع والحوادث والكاميرات.</p><button class="btn btn-primary" type="button" onclick="openLoginModal()">تسجيل الدخول</button></div>';
+  const message = '<div class="empty-state"><strong>لوحة متابعة مركزية وآمنة</strong><p>سجّل الدخول لعرض مؤشرات الموقع والحوادث والكاميرات.</p><button class="btn btn-primary" type="button" data-onclick="openLoginModal()">تسجيل الدخول</button></div>';
   document.getElementById('recentIncidents').innerHTML = message;
   document.getElementById('recentDetections').innerHTML = message;
 }
@@ -285,7 +287,7 @@ async function loadCameras() {
   try {
     const cameras = asArray(await apiFetch('/cameras'));
     target.innerHTML = cameras.length
-      ? cameras.map((camera) => `<article class="camera-card"><div class="camera-card-top"><span class="camera-status ${escapeHtml(camera.status || 'unknown')}"></span><span>${escapeHtml(camera.status || 'unknown')}</span></div><h4>${escapeHtml(camera.name)}</h4><p>${escapeHtml(camera.site || '—')} · ${escapeHtml(camera.location || '—')}</p><button class="btn btn-secondary" type="button" onclick="checkCameraHealth(${Number(camera.id)})">فحص الحالة</button></article>`).join('')
+      ? cameras.map((camera) => `<article class="camera-card"><div class="camera-card-top"><span class="camera-status ${escapeHtml(camera.status || 'unknown')}"></span><span>${escapeHtml(camera.status || 'unknown')}</span></div><h4>${escapeHtml(camera.name)}</h4><p>${escapeHtml(camera.site || '—')} · ${escapeHtml(camera.location || '—')}</p><button class="btn btn-secondary" type="button" data-onclick="checkCameraHealth(${Number(camera.id)})">فحص الحالة</button></article>`).join('')
       : '<div class="empty-state"><strong>لا توجد كاميرات مسجلة</strong><p>أضف أول كاميرا لبدء المراقبة.</p></div>';
   } catch (error) {
     renderError('camerasGrid', error);
@@ -395,7 +397,7 @@ async function loadDetectionHistory() {
 function loadChatHistory() {
   const target = document.getElementById('chatMessages');
   if (!target) return;
-  const welcome = '<div class="chat-welcome"><p class="eyebrow">مساعد السلامة</p><h4>كيف يمكنني مساعدتك اليوم؟</h4><p>اسأل عن إجراءات السلامة أو الإبلاغ أو متطلبات الموقع.</p><div class="quick-questions"><button class="quick-btn" onclick="sendQuickQuestion(\'ما هي إجراءات السلامة الأساسية؟\')">إجراءات السلامة</button><button class="quick-btn" onclick="sendQuickQuestion(\'كيف أبلغ عن حادثة؟\')">الإبلاغ عن حادثة</button><button class="quick-btn" onclick="sendQuickQuestion(\'ما هي معايير ISO 45001؟\')">معايير ISO 45001</button></div></div>';
+  const welcome = '<div class="chat-welcome"><p class="eyebrow">مساعد السلامة</p><h4>كيف يمكنني مساعدتك اليوم؟</h4><p>اسأل عن إجراءات السلامة أو الإبلاغ أو متطلبات الموقع.</p><div class="quick-questions"><button class="quick-btn" data-onclick="sendQuickQuestion(\'ما هي إجراءات السلامة الأساسية؟\')">إجراءات السلامة</button><button class="quick-btn" data-onclick="sendQuickQuestion(\'كيف أبلغ عن حادثة؟\')">الإبلاغ عن حادثة</button><button class="quick-btn" data-onclick="sendQuickQuestion(\'ما هي معايير ISO 45001؟\')">معايير ISO 45001</button></div></div>';
   target.innerHTML = welcome + state.chatHistory.map((message) => `<div class="chat-bubble ${message.role === 'user' ? 'user-bubble' : 'assistant-bubble'}">${escapeHtml(message.text)}</div>`).join('');
   target.scrollTop = target.scrollHeight;
 }
@@ -494,7 +496,7 @@ async function showAddRiskModal() {
 
 async function loadInspections() {
   try {
-    const rows = asArray(await apiFetch('/inspections/inspections'));
+    const rows = asArray(await apiFetch('/inspections'));
     document.getElementById('inspectionsList').innerHTML = rows.length
       ? rows.map((inspection) => `<article class="incident-card"><div><h4>${escapeHtml(inspection.site || 'موقع غير محدد')}</h4><p>${escapeHtml(inspection.department || '—')}</p></div><small>${escapeHtml(inspection.status || 'scheduled')} · ${formatDate(inspection.scheduled_date)}</small></article>`).join('')
       : '<div class="empty-state"><strong>لا توجد تفتيشات مجدولة</strong><p>جدول أول تفتيش لبدء المتابعة.</p></div>';
@@ -503,7 +505,7 @@ async function loadInspections() {
 
 async function showAddInspectionModal() {
   try {
-    await apiFetch('/inspections/inspections', { method: 'POST', body: JSON.stringify({ site: 'غير محدد', department: 'السلامة', template_id: 1, scheduled_date: new Date().toISOString().slice(0, 10) }) });
+    await apiFetch('/inspections', { method: 'POST', body: JSON.stringify({ site: 'غير محدد', department: 'السلامة', template_id: 1, scheduled_date: new Date().toISOString().slice(0, 10) }) });
     showToast('تمت جدولة التفتيش.', 'success');
     loadInspections();
   } catch (error) { showToast(error.message, 'error'); }
@@ -512,7 +514,7 @@ async function showAddInspectionModal() {
 async function loadReports() {
   try {
     const report = await apiFetch('/reports/weekly');
-    document.getElementById('reportsList').innerHTML = `<article class="report-card"><span>أحدث تقرير أسبوعي</span><h4>${escapeHtml(report.title || 'ملخص السلامة الأسبوعي')}</h4><p>حالة التقرير: ${escapeHtml(report.status || 'متاح')}</p><button class="btn btn-secondary" type="button" onclick="generateReport()">تصدير التقرير</button></article>`;
+    document.getElementById('reportsList').innerHTML = `<article class="report-card"><span>أحدث تقرير أسبوعي</span><h4>${escapeHtml(report.title || 'ملخص السلامة الأسبوعي')}</h4><p>حالة التقرير: ${escapeHtml(report.status || 'متاح')}</p><button class="btn btn-secondary" type="button" data-onclick="generateReport()">تصدير التقرير</button></article>`;
   } catch (error) { renderError('reportsList', error); }
 }
 

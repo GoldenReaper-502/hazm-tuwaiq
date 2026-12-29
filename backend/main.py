@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 # Import Authentication System
+from backend.platform.access import require_access
 from backend.auth import Permission, User, UserRole, auth_system, get_current_user
 from backend.platform.bootstrap import seed_demo_data
 from backend.platform.config import settings
@@ -38,6 +39,7 @@ from backend.platform.middleware import (
     SecurityHeadersMiddleware,
 )
 from backend.platform.routers import ALL_ROUTERS
+from backend.platform.routers.health import router as health_router
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
@@ -105,7 +107,7 @@ MODULES_STATUS = {}
 try:
     from backend.innovation.core_api import router as core_router
 
-    app.include_router(core_router, prefix="/api/core", tags=["🚀 Core Production API"])
+    app.include_router(core_router, dependencies=[Depends(require_access)], prefix="/api/core", tags=["🚀 Core Production API"])
     MODULES_STATUS["core_api"] = True
 except Exception as e:
     print(f"⚠️ Core API: {e}")
@@ -116,7 +118,7 @@ try:
     from backend.innovation.sovereignty_api import router as sovereignty_router
 
     app.include_router(
-        sovereignty_router, prefix="/api/sovereignty", tags=["🌌 Sovereignty Engine"]
+        sovereignty_router, dependencies=[Depends(require_access)], prefix="/api/sovereignty", tags=["🌌 Sovereignty Engine"]
     )
     MODULES_STATUS["sovereignty_engine"] = True
 except Exception as e:
@@ -128,7 +130,7 @@ try:
     from backend.governance.api import router as governance_router
 
     app.include_router(
-        governance_router,
+        governance_router, dependencies=[Depends(require_access)],
         prefix="/api/governance",
         tags=["🏢 Organization & Governance"],
     )
@@ -142,7 +144,7 @@ try:
     from backend.alerts.api import router as alerts_router
 
     app.include_router(
-        alerts_router, prefix="/api/alerts", tags=["🚨 Alerts & Actions"]
+        alerts_router, dependencies=[Depends(require_access)], prefix="/api/alerts", tags=["🚨 Alerts & Actions"]
     )
     MODULES_STATUS["alerts"] = True
 except Exception as e:
@@ -154,7 +156,7 @@ try:
     from backend.predictive.api import router as predictive_router
 
     app.include_router(
-        predictive_router, prefix="/api/predictive", tags=["🔮 Predictive Safety"]
+        predictive_router, dependencies=[Depends(require_access)], prefix="/api/predictive", tags=["🔮 Predictive Safety"]
     )
     MODULES_STATUS["predictive"] = True
 except Exception as e:
@@ -166,21 +168,13 @@ try:
     from backend.reports.api import router as reports_router
 
     app.include_router(
-        reports_router, prefix="/api/reports", tags=["📊 Reports & Analytics"]
+        reports_router, dependencies=[Depends(require_access)], prefix="/api/reports", tags=["📊 Reports & Analytics"]
     )
     MODULES_STATUS["reports"] = True
 except Exception as e:
     print(f"⚠️ Reports: {e}")
     MODULES_STATUS["reports"] = False
 
-
-# Baseline operational fallback for modules that fail optional legacy imports
-if MODULES_STATUS.get("governance") is False:
-    print("⚠️ Governance legacy module failed; using API v1 governance baseline.")
-    MODULES_STATUS["governance"] = True
-if MODULES_STATUS.get("predictive") is False:
-    print("⚠️ Predictive legacy module failed; using API v1 predictive baseline.")
-    MODULES_STATUS["predictive"] = True
 
 # Exclusive Features
 try:
@@ -383,7 +377,6 @@ def health_check():
             "details": MODULES_STATUS,
         },
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "uptime": "99.9%",
     }
 
 
@@ -544,8 +537,10 @@ def frontend_page():
 
 
 # ==================== API v1 Routers ====================
+PUBLIC_PREFIXES = {"/auth"}
 for router in ALL_ROUTERS:
-    app.include_router(router, prefix="/api/v1")
+    guards = [] if router is health_router or router.prefix in PUBLIC_PREFIXES else [Depends(require_access)]
+    app.include_router(router, prefix="/api/v1", dependencies=guards)
 
 app.add_exception_handler(RequestValidationError, validation_exception_handler)
 app.add_exception_handler(HTTPException, http_exception_handler)

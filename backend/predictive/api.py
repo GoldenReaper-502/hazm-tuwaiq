@@ -6,7 +6,7 @@ ML predictions, trend analysis, digital twins, and risk heatmaps
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Body, HTTPException, Query
 
 from .models import (
     Prediction,
@@ -365,7 +365,7 @@ async def update_twin(twin_id: str, update: SafetyTwinUpdate):
 async def simulate_scenario(
     twin_id: str,
     scenario_name: str = Query(..., description="Scenario name"),
-    interventions: Dict[str, Any] = Query(..., description="Interventions to apply"),
+    interventions: Dict[str, Any] = Body(..., description="Interventions to apply"),
 ):
     """
     Simulate what-if scenario

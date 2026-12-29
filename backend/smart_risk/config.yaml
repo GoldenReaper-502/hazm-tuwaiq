@@ -1,0 +1,29 @@
+# عدّل هذا الملف لتخصيص المعايير والمعادلات حسب الجهة (عناصر الحماية 2 و 8)
+sectors:
+  airport:       {name: "مطار",          impact: 5}
+  port:          {name: "ميناء",         impact: 4}
+  entertainment: {name: "مشروع ترفيهي",  impact: 4}
+  commercial:    {name: "مشروع تجاري",   impact: 3}
+  government:    {name: "جهة حكومية",    impact: 3}
+indicators:   # limit = الحد المسموح للقراءة اليومية
+  near_misses:         {name: "الحوادث الوشيكة",       limit: 3,  category: "وشيك الوقوع"}
+  unsafe_behaviors:    {name: "السلوكيات غير الآمنة",  limit: 6,  category: "سلوكي"}
+  equipment_faults:    {name: "أعطال المعدات",         limit: 3,  category: "معدات"}
+  temperature_c:       {name: "درجة الحرارة (م°)",     limit: 45, category: "إجهاد حراري"}
+  noise_db:            {name: "الضوضاء (ديسيبل)",      limit: 85, category: "ضوضاء"}
+  overtime_hours:      {name: "متوسط الساعات الإضافية", limit: 3,  category: "إرهاق"}
+  overdue_inspections: {name: "الفحوصات المتأخرة",     limit: 2,  category: "امتثال"}
+  sensor_alarms:       {name: "إنذارات الحساسات",      limit: 2,  category: "إنذار تقني"}
+# درجة الخطر من 100 = 100 × (w_probability×الاحتمال + w_breach×شدة التجاوز + w_impact×التأثير)
+risk_formula: {w_probability: 0.55, w_breach: 0.30, w_impact: 0.15}
+levels: {critical: 70, high: 50, medium: 30}
+actions:
+  near_misses:         ["التحقيق في الحوادث الوشيكة خلال 24 ساعة", "اجتماع سلامة قبل بدء الوردية"]
+  unsafe_behaviors:    ["جولة ملاحظة سلوكية في الموقع", "إعادة تدريب الفريق على إجراء العمل الآمن"]
+  equipment_faults:    ["إيقاف المعدة المعطلة وعزلها (LOTO)", "جدولة صيانة وقائية عاجلة"]
+  temperature_c:       ["تطبيق دورات عمل وراحة وتوفير ماء وظل", "نقل الأعمال الشاقة لساعات أبرد"]
+  noise_db:            ["قياس الضوضاء وإلزام حماية السمع", "دراسة حلول هندسية لخفض الضوضاء"]
+  overtime_hours:      ["إعادة توزيع الورديات وتقليل العمل الإضافي"]
+  overdue_inspections: ["إنجاز الفحوصات المتأخرة وتعيين مسؤول وموعد لكل فحص"]
+  sensor_alarms:       ["التحقق الميداني من الإنذار ومعايرة الحساس"]
+  general:             ["مراجعة تقييم المخاطر للموقع وزيارة ميدانية"]

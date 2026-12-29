@@ -37,3 +37,8 @@ reportlab>=4.0.0  # PDF generation
 openpyxl>=3.1.0  # Excel export
 APScheduler>=3.10.0  # Report scheduling
 httpx>=0.27.0  # FastAPI TestClient dependency
+
+# Smart risk prediction
+pandas>=2.2
+scikit-learn>=1.5
+pyyaml>=6

@@ -22,6 +22,7 @@ from .reports import router as reports_router
 from .risk import router as risk_router
 from .risks import router as risks_router
 from .rules import router as rules_router
+from .smart_risk import router as smart_risk_router
 from .training import router as training_router
 from .vision import router as vision_router
 
@@ -52,4 +53,5 @@ ALL_ROUTERS = [
     ops_router,
     dashboard_router,
     recommendations_router,
+    smart_risk_router,
 ]

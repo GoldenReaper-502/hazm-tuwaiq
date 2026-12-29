@@ -53,7 +53,7 @@ class RTSPHandler:
         self.logger = logging.getLogger(f"RTSPHandler.{camera_id}")
 
         # Stream state
-        self.capture: Optional[cv2.VideoCapture] = None
+        self.capture: Optional[Any] = None  # cv2.VideoCapture
         self.is_connected = False
         self.is_running = False
 

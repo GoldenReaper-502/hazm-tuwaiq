@@ -48,6 +48,10 @@
                 <span class="nav-icon">⚠️</span>
                 <span class="nav-text">تقييم المخاطر</span>
             </a>
+            <a href="#smartrisk" class="nav-item" data-page="smartrisk">
+                <span class="nav-icon">🧠</span>
+                <span class="nav-text">التنبؤ بالمخاطر</span>
+            </a>
             <a href="#inspections" class="nav-item" data-page="inspections">
                 <span class="nav-icon">📋</span>
                 <span class="nav-text">التفتيش</span>
@@ -126,7 +130,7 @@
                 <div class="card">
                     <div class="card-header">
                         <h3>الحوادث الأخيرة</h3>
-                        <button class="btn-link" onclick="navigateTo('incidents')">عرض الكل</button>
+                        <button class="btn-link" data-onclick="navigateTo('incidents')">عرض الكل</button>
                     </div>
                     <div class="card-body" id="recentIncidents">
                         <div class="loading">جاري التحميل...</div>
@@ -136,7 +140,7 @@
                 <div class="card">
                     <div class="card-header">
                         <h3>الكشوفات الأخيرة</h3>
-                        <button class="btn-link" onclick="navigateTo('detection')">عرض الكل</button>
+                        <button class="btn-link" data-onclick="navigateTo('detection')">عرض الكل</button>
                     </div>
                     <div class="card-body" id="recentDetections">
                         <div class="loading">جاري التحميل...</div>
@@ -148,7 +152,7 @@
         <!-- Cameras Page -->
         <div class="page" id="camerasPage">
             <div class="page-actions">
-                <button class="btn btn-primary" onclick="showAddCameraModal()">
+                <button class="btn btn-primary" data-onclick="showAddCameraModal()">
                     <span>➕</span> إضافة كاميرا جديدة
                 </button>
             </div>
@@ -170,17 +174,17 @@
                         <div class="upload-content">
                             <span class="upload-icon">📁</span>
                             <p>اضغط أو اسحب صورة هنا</p>
-                            <button class="btn btn-secondary" onclick="document.getElementById('detectionFile').click()">
+                            <button class="btn btn-secondary" data-onclick="openDetectionFile()">
                                 اختر صورة
                             </button>
                         </div>
                     </div>
 
-                    <div id="detectionPreview" class="detection-preview" style="display:none;">
+                    <div id="detectionPreview" class="detection-preview is-hidden">
                         <img id="previewImage" alt="Preview">
                     </div>
 
-                    <button class="btn btn-primary" id="detectBtn" onclick="detectObjects()" style="display:none;">
+                    <button class="btn btn-primary is-hidden" id="detectBtn" data-onclick="detectObjects()">
                         <span>🔍</span> كشف الأشياء
                     </button>
 
@@ -205,7 +209,7 @@
             <div class="chat-container">
                 <div class="chat-header">
                     <h3>💬 المساعد الذكي للسلامة</h3>
-                    <button class="btn-link" onclick="clearChat()">مسح المحادثة</button>
+                    <button class="btn-link" data-onclick="clearChat()">مسح المحادثة</button>
                 </div>
                 
                 <div class="chat-messages" id="chatMessages">
@@ -213,13 +217,13 @@
                         <h4>مرحباً بك في المساعد الذكي!</h4>
                         <p>أنا هنا لمساعدتك في كل ما يتعلق بالسلامة والصحة المهنية</p>
                         <div class="quick-questions">
-                            <button class="quick-btn" onclick="sendQuickQuestion('ما هي إجراءات السلامة الأساسية؟')">
+                            <button class="quick-btn" data-onclick="sendQuickQuestion('ما هي إجراءات السلامة الأساسية؟')">
                                 إجراءات السلامة
                             </button>
-                            <button class="quick-btn" onclick="sendQuickQuestion('كيف أبلغ عن حادثة؟')">
+                            <button class="quick-btn" data-onclick="sendQuickQuestion('كيف أبلغ عن حادثة؟')">
                                 الإبلاغ عن حادثة
                             </button>
-                            <button class="quick-btn" onclick="sendQuickQuestion('ما هي معايير ISO 45001؟')">
+                            <button class="quick-btn" data-onclick="sendQuickQuestion('ما هي معايير ISO 45001؟')">
                                 معايير ISO 45001
                             </button>
                         </div>
@@ -233,7 +237,7 @@
                         placeholder="اكتب سؤالك هنا..."
                         rows="1"
                     ></textarea>
-                    <button class="btn btn-primary send-btn" onclick="sendChat()">
+                    <button class="btn btn-primary send-btn" data-onclick="sendChat()">
                         <span>➤</span>
                     </button>
                 </div>
@@ -243,13 +247,13 @@
         <!-- Incidents Page -->
         <div class="page" id="incidentsPage">
             <div class="page-actions">
-                <button class="btn btn-primary" onclick="showAddIncidentModal()">
+                <button class="btn btn-primary" data-onclick="showAddIncidentModal()">
                     <span>➕</span> الإبلاغ عن حادثة
                 </button>
             </div>
 
             <div class="filters">
-                <select class="filter-select" id="severityFilter" onchange="filterIncidents()">
+                <select class="filter-select" id="severityFilter" data-onchange="filterIncidents()">
                     <option value="">كل الحوادث</option>
                     <option value="critical">حرجة</option>
                     <option value="high">عالية</option>
@@ -270,7 +274,7 @@
         <!-- Risk Assessment Page -->
         <div class="page" id="riskPage">
             <div class="page-actions">
-                <button class="btn btn-primary" onclick="showAddRiskModal()">
+                <button class="btn btn-primary" data-onclick="showAddRiskModal()">
                     <span>➕</span> تقييم مخاطر جديد
                 </button>
             </div>
@@ -285,9 +289,21 @@
         </div>
 
         <!-- Inspections Page -->
+        <div class="page" id="smartriskPage">
+            <div class="page-actions">
+                <button class="btn btn-secondary" type="button" id="srDemo">تحميل بيانات تجريبية</button>
+                <label class="btn btn-primary">رفع CSV<input type="file" id="srFile" accept=".csv" hidden></label>
+            </div>
+            <p id="srNote"></p>
+            <div class="card"><div class="card-header"><h3>المخاطر والتنبيهات حسب الموقع</h3></div>
+                <div class="card-body sr-scroll" id="srRisks"></div></div>
+            <div class="card"><div class="card-header"><h3>الإجراءات التصحيحية المفتوحة</h3></div>
+                <div class="card-body sr-scroll" id="srActions"></div></div>
+        </div>
+
         <div class="page" id="inspectionsPage">
             <div class="page-actions">
-                <button class="btn btn-primary" onclick="showAddInspectionModal()">
+                <button class="btn btn-primary" data-onclick="showAddInspectionModal()">
                     <span>➕</span> تفتيش جديد
                 </button>
             </div>
@@ -304,10 +320,10 @@
         <!-- Reports Page -->
         <div class="page" id="reportsPage">
             <div class="page-actions">
-                <button class="btn btn-primary" onclick="generateReport()">
+                <button class="btn btn-primary" data-onclick="generateReport()">
                     <span>📄</span> توليد تقرير جديد
                 </button>
-                <button class="btn btn-secondary" onclick="exportReports()">
+                <button class="btn btn-secondary" data-onclick="exportReports()">
                     <span>📊</span> تصدير البيانات
                 </button>
             </div>
@@ -330,7 +346,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3>إضافة كاميرا جديدة</h3>
-                <button class="modal-close" onclick="closeModal('addCameraModal')">&times;</button>
+                <button class="modal-close" data-onclick="closeModal('addCameraModal')">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="form-group">
@@ -343,8 +359,8 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeModal('addCameraModal')">إلغاء</button>
-                <button class="btn btn-primary" onclick="addCamera()">إضافة</button>
+                <button class="btn btn-secondary" data-onclick="closeModal('addCameraModal')">إلغاء</button>
+                <button class="btn btn-primary" data-onclick="addCamera()">إضافة</button>
             </div>
         </div>
     </div>
@@ -353,7 +369,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3>الإبلاغ عن حادثة</h3>
-                <button class="modal-close" onclick="closeModal('addIncidentModal')">&times;</button>
+                <button class="modal-close" data-onclick="closeModal('addIncidentModal')">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="form-group">
@@ -375,8 +391,8 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeModal('addIncidentModal')">إلغاء</button>
-                <button class="btn btn-primary" onclick="submitIncident()">إرسال</button>
+                <button class="btn btn-secondary" data-onclick="closeModal('addIncidentModal')">إلغاء</button>
+                <button class="btn btn-primary" data-onclick="submitIncident()">إرسال</button>
             </div>
         </div>
     </div>
@@ -388,7 +404,7 @@
                     <p class="eyebrow">HAZM TUWAIQ</p>
                     <h3 id="loginModalTitle">الدخول إلى مساحة السلامة</h3>
                 </div>
-                <button class="modal-close" type="button" aria-label="إغلاق" onclick="closeModal('loginModal')">&times;</button>
+                <button class="modal-close" type="button" aria-label="إغلاق" data-onclick="closeModal('loginModal')">&times;</button>
             </div>
             <form id="loginForm" class="modal-body">
                 <div class="form-group">
@@ -406,5 +422,7 @@
     </div>
     <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
     <script src="/static/app.js"></script>
+    <script src="/static/smart_risk.js"></script>
+    <script src="/static/actions.js"></script>
 </body>
 </html>
