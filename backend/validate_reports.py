@@ -3,6 +3,7 @@
 Validation script for new Report endpoints.
 Tests auto-report generation, listing, and export functions.
 """
+
 import base64
 import json
 from pathlib import Path

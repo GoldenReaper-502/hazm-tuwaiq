@@ -1,4 +1,5 @@
 """كل المسارات تتطلب تسجيل دخول، والمطّلع والمدقق للقراءة فقط."""
+
 from fastapi import Header, HTTPException, Request
 
 from backend.platform.auth import current_user

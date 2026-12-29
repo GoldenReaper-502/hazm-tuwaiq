@@ -58,8 +58,7 @@ def init_db() -> None:
     conn = sqlite3.connect(DB_PATH)
     try:
         cur = conn.cursor()
-        cur.execute(
-            """
+        cur.execute("""
             CREATE TABLE IF NOT EXISTS cameras (
                 id TEXT PRIMARY KEY,
                 name TEXT,
@@ -70,10 +69,8 @@ def init_db() -> None:
                 rules TEXT,
                 created_at TEXT
             )
-            """
-        )
-        cur.execute(
-            """
+            """)
+        cur.execute("""
             CREATE TABLE IF NOT EXISTS detections (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 camera_id TEXT,
@@ -83,10 +80,8 @@ def init_db() -> None:
                 bbox TEXT,
                 raw TEXT
             )
-            """
-        )
-        cur.execute(
-            """
+            """)
+        cur.execute("""
             CREATE TABLE IF NOT EXISTS alerts (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 camera_id TEXT,
@@ -95,8 +90,7 @@ def init_db() -> None:
                 severity TEXT,
                 payload TEXT
             )
-            """
-        )
+            """)
         conn.commit()
     finally:
         conn.close()

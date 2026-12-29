@@ -9,8 +9,7 @@ router = APIRouter(prefix="/predictive", tags=["predictive"])
 @router.get("/hotspots")
 def hotspots(request: Request):
     with get_conn() as conn:
-        rows = conn.execute(
-            """
+        rows = conn.execute("""
             SELECT i.site,
                    COUNT(i.id) incidents,
                    SUM(CASE WHEN i.risk_score >= 12 THEN 1 ELSE 0 END) high_risk,
@@ -18,8 +17,7 @@ def hotspots(request: Request):
                    COALESCE((SELECT COUNT(*) FROM environment_measurements e WHERE e.site=i.site AND e.exceeded=1),0) env_exceed
             FROM incidents i
             GROUP BY i.site
-            """
-        ).fetchall()
+            """).fetchall()
 
     ranked = []
     for r in rows:

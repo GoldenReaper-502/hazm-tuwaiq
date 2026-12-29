@@ -1,4 +1,5 @@
 """التنبؤ بالمخاطر (طلب براءة الاختراع SA 1020259417)."""
+
 import io
 
 import pandas as pd
@@ -45,13 +46,20 @@ def _save(df) -> int:
 def overview(request: Request):
     df = store.readings()
     if df.empty:
-        return ok({"locations": [], "actions": [], "model": {}, "simulated": False}, request.state.request_id)
+        return ok(
+            {"locations": [], "actions": [], "model": {}, "simulated": False},
+            request.state.request_id,
+        )
     result, info = _assess(df)
     actions = store.actions()
     return ok(
         {
-            "locations": result.astype(object).where(result.notna(), None).to_dict(orient="records"),
-            "actions": actions[actions["status"] != "منجز"].head(50).to_dict(orient="records"),
+            "locations": result.astype(object)
+            .where(result.notna(), None)
+            .to_dict(orient="records"),
+            "actions": actions[actions["status"] != "منجز"]
+            .head(50)
+            .to_dict(orient="records"),
             "model": info,
             "simulated": bool((df["source"] == "محاكاة").any()),
         },
@@ -60,7 +68,9 @@ def overview(request: Request):
 
 
 @router.post("/readings")
-def add_readings(items: list[dict], request: Request, authorization: str = Header(default="")):
+def add_readings(
+    items: list[dict], request: Request, authorization: str = Header(default="")
+):
     _require(authorization, "admin", "safety_officer", "supervisor", "inspector")
     if not items:
         raise HTTPException(status_code=422, detail="القائمة فارغة")
@@ -68,7 +78,9 @@ def add_readings(items: list[dict], request: Request, authorization: str = Heade
 
 
 @router.post("/import")
-async def import_csv(file: UploadFile, request: Request, authorization: str = Header(default="")):
+async def import_csv(
+    file: UploadFile, request: Request, authorization: str = Header(default="")
+):
     _require(authorization, "admin", "safety_officer", "supervisor", "inspector")
     content = await file.read(MAX_CSV_BYTES + 1)
     if len(content) > MAX_CSV_BYTES:
@@ -84,13 +96,24 @@ async def import_csv(file: UploadFile, request: Request, authorization: str = He
 def demo(request: Request, authorization: str = Header(default="")):
     _require(authorization, "admin", "safety_officer")
     if settings.env.lower() in {"production", "prod"}:
-        raise HTTPException(status_code=403, detail="البيانات التجريبية معطلة في الإنتاج")
+        raise HTTPException(
+            status_code=403, detail="البيانات التجريبية معطلة في الإنتاج"
+        )
     return ok({"saved": _save(synth.generate())}, request.state.request_id)
 
 
 @router.patch("/actions/{action_id}")
-def update_action(action_id: int, body: StatusIn, request: Request, authorization: str = Header(default="")):
-    roles = ("admin", "safety_officer") if body.status == "معتمد" else ("admin", "safety_officer", "supervisor")
+def update_action(
+    action_id: int,
+    body: StatusIn,
+    request: Request,
+    authorization: str = Header(default=""),
+):
+    roles = (
+        ("admin", "safety_officer")
+        if body.status == "معتمد"
+        else ("admin", "safety_officer", "supervisor")
+    )
     _require(authorization, *roles)
     if body.status not in {"معتمد", "قيد التنفيذ", "منجز"}:
         raise HTTPException(status_code=422, detail="حالة غير معروفة")

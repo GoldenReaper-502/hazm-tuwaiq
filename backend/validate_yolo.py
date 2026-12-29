@@ -4,6 +4,7 @@
 Usage: python validate_yolo.py
 It will call `ai_engine.init_model()` and run detect on a tiny test image.
 """
+
 import base64
 import os
 import sys

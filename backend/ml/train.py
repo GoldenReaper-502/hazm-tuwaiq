@@ -26,7 +26,9 @@ DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "artifacts" / "training"
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="تدريب نموذج كشف معدات الوقاية PPE.")
-    parser.add_argument("--data", type=Path, default=DEFAULT_DATASET, help="مسار ملف data.yaml")
+    parser.add_argument(
+        "--data", type=Path, default=DEFAULT_DATASET, help="مسار ملف data.yaml"
+    )
     parser.add_argument(
         "--model",
         default="yolo11n.pt",
@@ -45,12 +47,16 @@ def parse_args() -> argparse.Namespace:
         help="0 لبطاقة CUDA الأولى، cpu للمعالج، أو mps لأجهزة Apple Silicon.",
     )
     parser.add_argument("--workers", type=int, default=4, help="عمّال تحميل البيانات.")
-    parser.add_argument("--patience", type=int, default=30, help="إيقاف مبكر عند توقف التحسن.")
+    parser.add_argument(
+        "--patience", type=int, default=30, help="إيقاف مبكر عند توقف التحسن."
+    )
     parser.add_argument("--seed", type=int, default=42, help="بذرة تكرار النتائج.")
     parser.add_argument(
         "--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR, help="مجلد حفظ التجارب."
     )
-    parser.add_argument("--run-name", default=None, help="اسم التجربة؛ الافتراضي يتضمن الوقت.")
+    parser.add_argument(
+        "--run-name", default=None, help="اسم التجربة؛ الافتراضي يتضمن الوقت."
+    )
     parser.add_argument(
         "--resume", action="store_true", help="استئناف آخر نقطة حفظ داخل تجربة سابقة."
     )
@@ -61,7 +67,9 @@ def parse_batch(value: str) -> int | float:
     try:
         parsed = float(value)
     except ValueError as exc:
-        raise ValueError("--batch يجب أن يكون عدداً صحيحاً أو كسراً مثل 0.70 أو -1") from exc
+        raise ValueError(
+            "--batch يجب أن يكون عدداً صحيحاً أو كسراً مثل 0.70 أو -1"
+        ) from exc
     return int(parsed) if parsed.is_integer() else parsed
 
 
@@ -82,13 +90,18 @@ def ensure_dataset_layout(data_file: Path) -> None:
         raise FileNotFoundError("بنية البيانات غير مكتملة: " + ", ".join(missing))
 
 
-def write_run_metadata(output_dir: Path, run_name: str, args: argparse.Namespace) -> None:
+def write_run_metadata(
+    output_dir: Path, run_name: str, args: argparse.Namespace
+) -> None:
     metadata = {
         "run_name": run_name,
         "started_at": datetime.now(UTC).isoformat(),
         "platform": platform.platform(),
         "python": sys.version,
-        "arguments": {key: str(value) if isinstance(value, Path) else value for key, value in vars(args).items()},
+        "arguments": {
+            key: str(value) if isinstance(value, Path) else value
+            for key, value in vars(args).items()
+        },
     }
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "run_metadata.json").write_text(
@@ -113,7 +126,9 @@ def main() -> int:
             "مكتبة ultralytics غير مثبّتة. نفّذ: pip install -r backend/requirements-dev.txt"
         ) from exc
 
-    LOGGER.info("بدء التدريب: model=%s data=%s device=%s", args.model, data_file, args.device)
+    LOGGER.info(
+        "بدء التدريب: model=%s data=%s device=%s", args.model, data_file, args.device
+    )
     model = YOLO(args.model)
     results: Any = model.train(
         data=str(data_file),
@@ -134,7 +149,10 @@ def main() -> int:
         resume=args.resume,
     )
 
-    LOGGER.info("اكتمل التدريب. المخرجات: %s", getattr(results, "save_dir", output_dir / run_name))
+    LOGGER.info(
+        "اكتمل التدريب. المخرجات: %s",
+        getattr(results, "save_dir", output_dir / run_name),
+    )
     return 0
 
 

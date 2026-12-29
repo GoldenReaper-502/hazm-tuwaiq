@@ -391,12 +391,16 @@ def detect_objects(request: DetectionRequest):
                 }
 
             else:
-                raise HTTPException(status_code=503, detail="No frame available from camera")
+                raise HTTPException(
+                    status_code=503, detail="No frame available from camera"
+                )
 
         else:
             # لا نعرض كشفاً وهمياً إلا إذا سُمح به صراحة
             if os.getenv("ALLOW_MOCK_INFERENCE", "false").lower() != "true":
-                raise HTTPException(status_code=503, detail="Local AI model is not available")
+                raise HTTPException(
+                    status_code=503, detail="Local AI model is not available"
+                )
             detection_result = {
                 "detection_id": f"DET-{uuid.uuid4().hex[:8].upper()}",
                 "camera_id": request.camera_id or "CAM-001",

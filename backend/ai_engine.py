@@ -29,7 +29,11 @@ class ModelInferenceError(RuntimeError):
 
 
 def _mock_enabled() -> bool:
-    return os.getenv("ALLOW_MOCK_INFERENCE", "false").strip().lower() in {"1", "true", "yes"}
+    return os.getenv("ALLOW_MOCK_INFERENCE", "false").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+    }
 
 
 def _model_name() -> str:
@@ -37,7 +41,11 @@ def _model_name() -> str:
 
 
 def _requires_local_model() -> bool:
-    return os.getenv("REQUIRE_LOCAL_MODEL", "true").strip().lower() in {"1", "true", "yes"}
+    return os.getenv("REQUIRE_LOCAL_MODEL", "true").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+    }
 
 
 def _device() -> str:
@@ -76,7 +84,9 @@ def _load_yolo() -> Any | None:
                 LOGGER.warning("Unable to move vision model to %s: %s", _device(), exc)
             _MODEL = model
             _MODEL_ERROR = None
-        except Exception as exc:  # noqa: BLE001  # pragma: no cover - يتوقف على الوزن والشبكة
+        except (
+            Exception
+        ) as exc:  # noqa: BLE001  # pragma: no cover - يتوقف على الوزن والشبكة
             _MODEL_ERROR = f"Unable to load model '{_model_name()}': {exc}"
             _MODEL = None
 
@@ -109,7 +119,9 @@ def _decode_image(frame_bytes: bytes) -> Any:
         import cv2
         import numpy as np
     except ImportError as exc:  # pragma: no cover - يتوقف على البيئة
-        raise ModelUnavailableError("OpenCV and NumPy are required for inference.") from exc
+        raise ModelUnavailableError(
+            "OpenCV and NumPy are required for inference."
+        ) from exc
 
     image = cv2.imdecode(np.frombuffer(frame_bytes, dtype=np.uint8), cv2.IMREAD_COLOR)
     if image is None:
@@ -132,7 +144,11 @@ def _boxes_from_result(result: Any) -> list[dict[str, Any]]:
         if len(coords) != 4:
             continue
         class_index = int(class_id)
-        label = names.get(class_index, str(class_index)) if isinstance(names, dict) else str(class_index)
+        label = (
+            names.get(class_index, str(class_index))
+            if isinstance(names, dict)
+            else str(class_index)
+        )
         x1, y1, x2, y2 = (float(value) for value in coords)
         objects.append(
             {
@@ -170,7 +186,9 @@ def detect_frame(frame_bytes: bytes, conf_thresh: float = 0.25) -> dict[str, Any
         raise ModelUnavailableError(_MODEL_ERROR or "The vision model is unavailable.")
 
     try:
-        results = model.predict(source=image, conf=conf_thresh, imgsz=640, verbose=False)
+        results = model.predict(
+            source=image, conf=conf_thresh, imgsz=640, verbose=False
+        )
     except Exception as exc:
         raise ModelInferenceError(f"Vision inference failed: {exc}") from exc
 

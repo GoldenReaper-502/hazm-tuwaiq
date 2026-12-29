@@ -3,8 +3,8 @@ HAZM TUWAIQ - Authentication & Authorization System
 Complete authentication with JWT tokens and role-based access control
 """
 
-import os
 import hashlib
+import os
 import secrets
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -207,7 +207,10 @@ class AuthenticationSystem:
         self.token_to_user: Dict[str, str] = {}
 
         # Create default admin user
-        if os.getenv("APP_ENV", "development").strip().lower() not in {"production", "prod"}:
+        if os.getenv("APP_ENV", "development").strip().lower() not in {
+            "production",
+            "prod",
+        }:
             self._create_default_users()
 
     def _create_default_users(self):

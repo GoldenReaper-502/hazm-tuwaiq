@@ -20,21 +20,33 @@ LOGGER = logging.getLogger(__name__)
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="تقييم وزن PPE مدرّب.")
-    parser.add_argument("--model", type=Path, required=True, help="مسار وزن best.pt المعتمد.")
-    parser.add_argument("--data", type=Path, default=DEFAULT_DATASET, help="مسار ملف data.yaml")
-    parser.add_argument("--split", choices=["val", "test"], default="test", help="القسم المراد تقييمه.")
+    parser.add_argument(
+        "--model", type=Path, required=True, help="مسار وزن best.pt المعتمد."
+    )
+    parser.add_argument(
+        "--data", type=Path, default=DEFAULT_DATASET, help="مسار ملف data.yaml"
+    )
+    parser.add_argument(
+        "--split", choices=["val", "test"], default="test", help="القسم المراد تقييمه."
+    )
     parser.add_argument("--imgsz", type=int, default=640, help="حجم الصور عند التقييم.")
     parser.add_argument("--device", default="0", help="0 لبطاقة CUDA أو cpu أو mps.")
     parser.add_argument("--batch", type=int, default=16, help="حجم الدفعة للتقييم.")
     parser.add_argument(
-        "--output", type=Path, default=None, help="مسار JSON لنتائج التقييم؛ الافتراضي بجانب الوزن."
+        "--output",
+        type=Path,
+        default=None,
+        help="مسار JSON لنتائج التقييم؛ الافتراضي بجانب الوزن.",
     )
     return parser.parse_args()
 
 
 def serialize_metrics(metrics: Any) -> dict[str, Any]:
     results_dict = getattr(metrics, "results_dict", {}) or {}
-    return {key: float(value) if isinstance(value, (int, float)) else str(value) for key, value in results_dict.items()}
+    return {
+        key: float(value) if isinstance(value, (int, float)) else str(value)
+        for key, value in results_dict.items()
+    }
 
 
 def main() -> int:
@@ -72,9 +84,13 @@ def main() -> int:
         "split": args.split,
         "metrics": serialize_metrics(metrics),
     }
-    output_path = (args.output or model_path.parent / "evaluation.json").expanduser().resolve()
+    output_path = (
+        (args.output or model_path.parent / "evaluation.json").expanduser().resolve()
+    )
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    output_path.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     LOGGER.info("اكتمل التقييم. التقرير: %s", output_path)
     return 0
 
