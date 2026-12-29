@@ -1,8 +1,7 @@
 """التنبؤ باحتمال وقوع حادث خلال 7 أيام قادمة في كل موقع (عنصر الحماية 1)."""
 
+import numpy as np
 import pandas as pd
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import roc_auc_score
 
 from .config import FIELDS
 
@@ -37,8 +36,43 @@ def labels(df: pd.DataFrame) -> pd.DataFrame:
     return pd.concat(out, ignore_index=True)
 
 
-def _forest():
-    return RandomForestClassifier(n_estimators=200, min_samples_leaf=20, random_state=1)
+class _Logistic:
+    """انحدار لوجستي بمكتبة numpy فقط (ويندوز قد يحظر ملفات scikit-learn)."""
+
+    def fit(self, x, y, l2: float = 10.0, steps: int = 25):
+        x = np.asarray(x, dtype=float)
+        y = np.asarray(y, dtype=float)
+        self.mean = x.mean(axis=0)
+        self.std = np.where(x.std(axis=0) > 0, x.std(axis=0), 1.0)
+        z = self._design(x)
+        penalty = np.eye(z.shape[1]) * l2
+        penalty[0, 0] = 0.0
+        self.weights = np.zeros(z.shape[1])
+        for _ in range(steps):
+            p = self._sigmoid(z @ self.weights)
+            gradient = z.T @ (p - y) + penalty @ self.weights
+            hessian = (z * (p * (1 - p))[:, None]).T @ z + penalty
+            self.weights -= np.linalg.solve(hessian, gradient)
+        return self
+
+    def predict(self, x):
+        return self._sigmoid(self._design(np.asarray(x, dtype=float)) @ self.weights)
+
+    def _design(self, x):
+        return np.column_stack([np.ones(len(x)), (x - self.mean) / self.std])
+
+    @staticmethod
+    def _sigmoid(v):
+        return 1 / (1 + np.exp(-np.clip(v, -30, 30)))
+
+
+def _auc(y, score) -> float:
+    y = np.asarray(y)
+    ranks = pd.Series(score).rank().to_numpy()
+    positives = int(y.sum())
+    negatives = len(y) - positives
+    total = ranks[y == 1].sum() - positives * (positives + 1) / 2
+    return float(total / (positives * negatives))
 
 
 def train(df: pd.DataFrame):
@@ -59,7 +93,7 @@ def train(df: pd.DataFrame):
                 te["y"], _forest().fit(tr[cols], tr["y"]).predict_proba(te[cols])[:, 1]
             )
         )
-    model = _forest().fit(data[cols], data["y"])
+    model = _Logistic().fit(data[cols], data["y"])
     return (model, cols), {"auc": auc, "samples": len(data)}
 
 
@@ -75,4 +109,4 @@ def predict(bundle, df: pd.DataFrame) -> pd.Series:
     if bundle is None:
         return pd.Series(float("nan"), index=latest.index)
     model, cols = bundle
-    return pd.Series(model.predict_proba(latest[cols])[:, 1], index=latest.index)
+    return pd.Series(model.predict(latest[cols]), index=latest.index)
