@@ -210,7 +210,7 @@ class ScheduledReport(BaseModel):
     format: ReportFormat
     organization_id: str
     frequency: ReportFrequency
-    time: str  # HH:MM format
+    time: str = Field(..., pattern=r"^([01]?\d|2[0-3]):[0-5]\d$")  # HH:MM format
     day_of_week: Optional[int] = None  # 0-6 for weekly
     day_of_month: Optional[int] = None  # 1-31 for monthly
     recipients: List[str]  # Email addresses

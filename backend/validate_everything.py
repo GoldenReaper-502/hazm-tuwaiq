@@ -4,6 +4,7 @@
 Exits with non-zero on first failure and prints exact error.
 On success prints: System verified – ready for next phase
 """
+
 import ast
 import importlib
 import os

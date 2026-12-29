@@ -845,11 +845,16 @@ async def detect_frame(
             image_data = base64.b64decode(encoded_image, validate=True)
         except (ValueError, binascii.Error) as exc:
             logger.error("Failed to decode base64 image: %s", exc)
-            raise HTTPException(status_code=400, detail="Invalid base64 image payload") from exc
+            raise HTTPException(
+                status_code=400, detail="Invalid base64 image payload"
+            ) from exc
 
         max_image_bytes = int(os.getenv("MAX_IMAGE_BYTES", "10485760"))
         if len(image_data) > max_image_bytes:
-            raise HTTPException(status_code=413, detail="Image payload exceeds the configured size limit")
+            raise HTTPException(
+                status_code=413,
+                detail="Image payload exceeds the configured size limit",
+            )
 
         # Call AI engine (modular) in threadpool to avoid blocking the event loop
         conf = float(os.getenv("YOLO_CONF", "0.25"))
@@ -880,7 +885,9 @@ async def detect_frame(
                 "model_version": result.get("model_version", "unversioned"),
                 "is_mock": bool(result.get("is_mock", False)),
             },
-            is_valid=bool(result.get("available", False) and not result.get("is_mock", False)),
+            is_valid=bool(
+                result.get("available", False) and not result.get("is_mock", False)
+            ),
         )
 
         DB["detections"].append(detection.dict())
@@ -916,10 +923,14 @@ async def detect_frame(
         raise
     except ai_engine.ModelUnavailableError as exc:
         logger.error("Vision model unavailable: %s", exc)
-        raise HTTPException(status_code=503, detail="Vision model is unavailable") from exc
+        raise HTTPException(
+            status_code=503, detail="Vision model is unavailable"
+        ) from exc
     except ai_engine.ModelInferenceError as exc:
         logger.error("Vision inference failed: %s", exc)
-        raise HTTPException(status_code=422, detail="Image could not be processed") from exc
+        raise HTTPException(
+            status_code=422, detail="Image could not be processed"
+        ) from exc
     except Exception as e:
         logger.exception("Unexpected detection error")
         raise HTTPException(status_code=500, detail="Detection failed") from e
@@ -1522,7 +1533,6 @@ def clear_chat_session(
         logger.info(f"Chat session cleared: {session_id}")
 
         return ApiMessage(message=f"Chat session {session_id} cleared")
-
 
 
 # =========================

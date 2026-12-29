@@ -28,15 +28,13 @@ def smart_recommendations(request: Request):
 @router.get("/safety-score")
 def safety_score(request: Request):
     with get_conn() as conn:
-        rows = conn.execute(
-            """
+        rows = conn.execute("""
             SELECT department,
             SUM(CASE WHEN category IN ('unsafe act','at-risk behavior') THEN 1 ELSE 0 END) AS risky_obs,
             COUNT(*) AS total_obs
             FROM observations
             GROUP BY department
-            """
-        ).fetchall()
+            """).fetchall()
         inc = conn.execute("SELECT COUNT(*) c FROM incidents").fetchone()["c"]
     scores = []
     for r in rows:

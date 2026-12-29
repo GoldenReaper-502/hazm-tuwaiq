@@ -6,7 +6,7 @@ ML predictions, trend analysis, digital twins, and risk heatmaps
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Body, HTTPException, Query
 
 from .models import (
     Prediction,
@@ -119,6 +119,9 @@ async def create_prediction(request: PredictionRequest):
             data={"prediction": prediction.dict()},
         )
 
+    except ValueError as e:
+        code = 404 if "not found" in str(e).lower() else 422
+        raise HTTPException(status_code=code, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -155,6 +158,9 @@ async def list_predictions(
             },
         )
 
+    except ValueError as e:
+        code = 404 if "not found" in str(e).lower() else 422
+        raise HTTPException(status_code=code, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -176,6 +182,9 @@ async def get_prediction(prediction_id: str):
 
     except HTTPException:
         raise
+    except ValueError as e:
+        code = 404 if "not found" in str(e).lower() else 422
+        raise HTTPException(status_code=code, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -214,6 +223,9 @@ async def analyze_trend(request: TrendAnalysisRequest):
             data={"analysis": analysis.dict()},
         )
 
+    except ValueError as e:
+        code = 404 if "not found" in str(e).lower() else 422
+        raise HTTPException(status_code=code, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -239,6 +251,9 @@ async def list_trends(
             data={"trends": [t.dict() for t in trends]},
         )
 
+    except ValueError as e:
+        code = 404 if "not found" in str(e).lower() else 422
+        raise HTTPException(status_code=code, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -279,6 +294,9 @@ async def create_heatmap(request: RiskHeatmapRequest):
             data={"heatmap": heatmap.dict(), "patterns": patterns},
         )
 
+    except ValueError as e:
+        code = 404 if "not found" in str(e).lower() else 422
+        raise HTTPException(status_code=code, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -305,6 +323,9 @@ async def list_heatmaps(
             data={"heatmaps": [h.dict() for h in heatmaps]},
         )
 
+    except ValueError as e:
+        code = 404 if "not found" in str(e).lower() else 422
+        raise HTTPException(status_code=code, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -341,6 +362,9 @@ async def create_twin(
             success=True, message="Digital twin created", data={"twin": twin.dict()}
         )
 
+    except ValueError as e:
+        code = 404 if "not found" in str(e).lower() else 422
+        raise HTTPException(status_code=code, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -357,6 +381,9 @@ async def update_twin(twin_id: str, update: SafetyTwinUpdate):
             success=True, message="Twin updated", data={"twin": twin.dict()}
         )
 
+    except ValueError as e:
+        code = 404 if "not found" in str(e).lower() else 422
+        raise HTTPException(status_code=code, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -365,7 +392,7 @@ async def update_twin(twin_id: str, update: SafetyTwinUpdate):
 async def simulate_scenario(
     twin_id: str,
     scenario_name: str = Query(..., description="Scenario name"),
-    interventions: Dict[str, Any] = Query(..., description="Interventions to apply"),
+    interventions: Dict[str, Any] = Body(..., description="Interventions to apply"),
 ):
     """
     Simulate what-if scenario
@@ -383,6 +410,9 @@ async def simulate_scenario(
             success=True, message="Scenario simulated", data={"simulation": results}
         )
 
+    except ValueError as e:
+        code = 404 if "not found" in str(e).lower() else 422
+        raise HTTPException(status_code=code, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -404,6 +434,9 @@ async def list_twins(
             data={"twins": [t.dict() for t in twins]},
         )
 
+    except ValueError as e:
+        code = 404 if "not found" in str(e).lower() else 422
+        raise HTTPException(status_code=code, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -423,6 +456,9 @@ async def get_twin_details(twin_id: str):
 
     except HTTPException:
         raise
+    except ValueError as e:
+        code = 404 if "not found" in str(e).lower() else 422
+        raise HTTPException(status_code=code, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -452,5 +488,8 @@ async def get_stats():
             },
         )
 
+    except ValueError as e:
+        code = 404 if "not found" in str(e).lower() else 422
+        raise HTTPException(status_code=code, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

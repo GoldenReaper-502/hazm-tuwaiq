@@ -394,7 +394,13 @@ def calculate_safety_maturity_score(
     recurrence_penalty = min(recurrence_rate * 0.25, 20.0)
     compliance_bonus = min(compliance_rate * 0.35, 35.0)
 
-    raw_score = 100.0 - incident_penalty - closure_penalty - recurrence_penalty + compliance_bonus
+    raw_score = (
+        100.0
+        - incident_penalty
+        - closure_penalty
+        - recurrence_penalty
+        + compliance_bonus
+    )
     score = max(0.0, min(100.0, round(raw_score, 2)))
 
     if score >= 85:
@@ -424,8 +430,16 @@ def generate_ai_executive_forecast(
     severe_incident_rate: float,
 ) -> Dict[str, Any]:
     """Generate a lightweight executive forecast for next 30 days."""
-    forecast_incidents = max(0, round(last_30d_incidents * 1.08 + open_high_risk_zones * 0.7))
-    severe_probability = max(0.0, min(1.0, round((severe_incident_rate / 100.0) + (open_high_risk_zones * 0.03), 3)))
+    forecast_incidents = max(
+        0, round(last_30d_incidents * 1.08 + open_high_risk_zones * 0.7)
+    )
+    severe_probability = max(
+        0.0,
+        min(
+            1.0,
+            round((severe_incident_rate / 100.0) + (open_high_risk_zones * 0.03), 3),
+        ),
+    )
 
     return {
         "forecast_window_days": 30,
@@ -474,6 +488,10 @@ def build_board_report(
         "cost_of_incidents": round(incident_cost, 2),
         "summary": {
             "overall_status": "strong" if spi >= 80 else "watch",
-            "recommendation": "Scale preventive controls" if spi >= 80 else "Increase mitigation and supervision",
+            "recommendation": (
+                "Scale preventive controls"
+                if spi >= 80
+                else "Increase mitigation and supervision"
+            ),
         },
     }

@@ -3,7 +3,7 @@ builder = "dockerfile"
 dockerfilePath = "Dockerfile"
 
 [deploy]
-startCommand = "cd backend && uvicorn app:app --host 0.0.0.0 --port $PORT --workers 2"
+startCommand = "uvicorn backend.main:app --host 0.0.0.0 --port $PORT --workers 2"
 healthCheckPath = "/health"
 healthCheckInterval = 30
 healthCheckTimeout = 10

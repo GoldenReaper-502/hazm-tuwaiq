@@ -3,6 +3,7 @@
 Validation script for Hazm Tuwaiq Backend
 Tests critical endpoints to ensure deployment is working.
 """
+
 import sys
 import time
 

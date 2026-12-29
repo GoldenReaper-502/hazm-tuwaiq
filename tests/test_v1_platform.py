@@ -1,8 +1,18 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from backend.main import app
+from backend.platform.auth import create_token
+from backend.platform.bootstrap import seed_demo_data
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def signed_in():
+    """كل مسارات v1 تتطلب الآن تسجيل دخول."""
+    seed_demo_data()
+    client.headers["Authorization"] = f"Bearer {create_token('admin', 'admin')}"
 
 
 def auth_headers():

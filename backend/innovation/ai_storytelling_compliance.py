@@ -5,7 +5,7 @@ Compliance Auto-Auditor - تدقيق تلقائي مستمر
 
 import json
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Dict, List
 
 

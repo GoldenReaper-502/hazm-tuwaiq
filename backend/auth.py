@@ -4,6 +4,7 @@ Complete authentication with JWT tokens and role-based access control
 """
 
 import hashlib
+import os
 import secrets
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -206,7 +207,11 @@ class AuthenticationSystem:
         self.token_to_user: Dict[str, str] = {}
 
         # Create default admin user
-        self._create_default_users()
+        if os.getenv("APP_ENV", "development").strip().lower() not in {
+            "production",
+            "prod",
+        }:
+            self._create_default_users()
 
     def _create_default_users(self):
         """Create default users for testing"""

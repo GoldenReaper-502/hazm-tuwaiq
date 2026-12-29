@@ -506,6 +506,10 @@ class PDFReportGenerator:
 
         elements.append(Paragraph(chart.title, self.styles["ArabicHeading"]))
 
+        if not chart.datasets or not chart.datasets[0].get("data"):
+            elements.append(Paragraph("No data", self.styles["Normal"]))
+            return elements
+
         # Create drawing
         drawing = Drawing(400, 200)
 
